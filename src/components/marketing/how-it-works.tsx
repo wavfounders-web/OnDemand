@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Search, HandCoins, CheckCircle2 } from "lucide-react";
+import { DecorativeBlobs } from "./decorative-blobs";
 
 const STEPS = [
   {
@@ -23,7 +24,8 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-24 sm:px-10">
+    <section className="relative mx-auto max-w-6xl px-6 py-24 sm:px-10">
+      <DecorativeBlobs variant="light" />
       <div className="mb-14 max-w-xl">
         <p className="text-sm font-semibold uppercase tracking-widest text-brand-blue-600">
           How it works

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Wrench, Zap, Hammer, Ruler, Snowflake, Trees, Flame, SprayCan, ArrowUpRight } from "lucide-react";
+import { DecorativeBlobs } from "./decorative-blobs";
 
 const CATEGORIES = [
   { name: "Plumbing", icon: Wrench },
@@ -17,7 +18,8 @@ const CATEGORIES = [
 
 export function CategoryShowcase() {
   return (
-    <section className="bg-brand-blue-900 py-24">
+    <section className="relative overflow-hidden bg-brand-blue-900 py-24">
+      <DecorativeBlobs variant="dark" />
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>

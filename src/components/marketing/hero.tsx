@@ -15,7 +15,7 @@ const fadeUp: Variants = {
   }),
 };
 
-export function Hero() {
+export function Hero({ dashboardHref }: { dashboardHref: string | null }) {
   return (
     <section className="relative isolate overflow-hidden bg-brand-ink">
       <div className="absolute inset-0">
@@ -36,7 +36,7 @@ export function Hero() {
         <div className="bg-grain absolute inset-0" />
       </div>
 
-      <MarketingNav />
+      <MarketingNav dashboardHref={dashboardHref} />
 
       <div className="relative z-10 mx-auto flex min-h-[92vh] max-w-6xl flex-col justify-center px-6 pb-24 pt-32 sm:px-10">
         <motion.p
@@ -80,16 +80,16 @@ export function Hero() {
           className="mt-9 flex flex-wrap items-center gap-4"
         >
           <Link
-            href="/login"
+            href={dashboardHref ?? "/login"}
             className="rounded-full bg-brand-green-500 px-7 py-3.5 text-sm font-semibold text-brand-ink shadow-[0_8px_30px_rgba(16,185,129,0.35)] transition hover:bg-brand-green-400"
           >
-            Get started
+            {dashboardHref ? "Go to Dashboard" : "Get started"}
           </Link>
           <Link
-            href="/login"
+            href={dashboardHref ?? "/login"}
             className="rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
           >
-            Browse services
+            {dashboardHref ? "Back to browsing" : "Browse services"}
           </Link>
         </motion.div>
 
