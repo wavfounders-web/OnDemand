@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Calendar } from "lucide-react";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { BOOKING_STATUS_LABELS } from "@/lib/booking-constants";
+
+const STATUS_TONE: Record<string, string> = {
+  ACCEPTED: "bg-orange-100 text-orange-700",
+  DEPOSIT_PAID: "bg-orange-100 text-orange-700",
+  CONFIRMED: "bg-orange-100 text-orange-700",
+  ON_THE_WAY: "bg-blue-100 text-blue-700",
+  IN_PROGRESS: "bg-blue-100 text-blue-700",
+  COMPLETED: "bg-emerald-100 text-emerald-700",
+  FINAL_PAID: "bg-emerald-100 text-emerald-700",
+  CLOSED: "bg-emerald-100 text-emerald-700",
+  CANCELLED: "bg-neutral-200 text-neutral-600",
+  EXPIRED: "bg-neutral-200 text-neutral-600",
+  DISPUTED: "bg-red-100 text-red-700",
+};
+
+export default async function ProviderJobsPage() {
+  const session = await auth();
+  if (!session?.user?.providerProfileId) redirect("/login");
+
+  const jobs = await prisma.booking.findMany({
+    where: { providerId: session.user.providerProfileId, status: { not: "REQUESTED" } },
+    include: { client: true, category: true },
+    orderBy: { updatedAt: "desc" },
+  });
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <h1 className="mb-6 text-2xl font-semibold text-neutral-900">Jobs</h1>
+
+      {jobs.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-neutral-300 bg-white py-16 text-center text-neutral-500">
+          No jobs yet. Accepted requests will show up here.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {jobs.map((job) => (
+            <Link
+              key={job.id}
+              href={`/provider/jobs/${job.id}`}
+              className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-orange-300"
+            >
+              <div>
+                <p className="font-medium text-neutral-900">
+                  {job.category.name} — {job.client.name}
+                </p>
+                <p className="flex items-center gap-1 text-sm text-neutral-500">
+                  <Calendar className="h-3.5 w-3.5" />
+                  {job.scheduledDate.toLocaleDateString("en-JM", { dateStyle: "medium" })}
+                </p>
+              </div>
+              <span className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS_TONE[job.status]}`}>
+                {BOOKING_STATUS_LABELS[job.status]}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

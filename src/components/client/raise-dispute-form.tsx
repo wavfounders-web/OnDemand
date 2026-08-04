@@ -1,0 +1,72 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { raiseDisputeAction, type FormActionState } from "@/app/client/bookings/[id]/actions";
+
+const REASONS: { value: string; label: string }[] = [
+  { value: "JOB_NOT_COMPLETED", label: "Job not completed as described" },
+  { value: "NO_SHOW", label: "Provider did not show up" },
+  { value: "PROPERTY_DAMAGE", label: "Property damage" },
+  { value: "PAYMENT_DISCREPANCY", label: "Payment or refund discrepancy" },
+  { value: "OTHER", label: "Other" },
+];
+
+const initialState: FormActionState = {};
+
+export function RaiseDisputeForm({ bookingId }: { bookingId: string }) {
+  const [open, setOpen] = useState(false);
+  const action = raiseDisputeAction.bind(null, bookingId);
+  const [state, formAction, isPending] = useActionState(action, initialState);
+
+  if (state.success) {
+    return (
+      <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        Dispute submitted. Our team will review and reach out.
+      </p>
+    );
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="text-sm font-medium text-neutral-500 underline decoration-dotted hover:text-neutral-700"
+      >
+        Something wrong with this job? Raise a dispute
+      </button>
+    );
+  }
+
+  return (
+    <form action={formAction} className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <label htmlFor="reason" className="mb-1 block text-sm font-medium text-neutral-700">
+        Reason
+      </label>
+      <select id="reason" name="reason" required className="mb-3 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm">
+        {REASONS.map((reason) => (
+          <option key={reason.value} value={reason.value}>
+            {reason.label}
+          </option>
+        ))}
+      </select>
+      <label htmlFor="description" className="mb-1 block text-sm font-medium text-neutral-700">
+        Describe the issue
+      </label>
+      <textarea id="description" name="description" required rows={3} className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+      {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
+      <div className="mt-3 flex gap-2">
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-700 disabled:opacity-50"
+        >
+          {isPending ? "Submitting…" : "Submit dispute"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
