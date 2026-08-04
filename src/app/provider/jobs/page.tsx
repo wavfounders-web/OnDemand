@@ -6,9 +6,9 @@ import { prisma } from "@/lib/prisma";
 import { BOOKING_STATUS_LABELS } from "@/lib/booking-constants";
 
 const STATUS_TONE: Record<string, string> = {
-  ACCEPTED: "bg-orange-100 text-orange-700",
-  DEPOSIT_PAID: "bg-orange-100 text-orange-700",
-  CONFIRMED: "bg-orange-100 text-orange-700",
+  ACCEPTED: "bg-brand-blue-100 text-brand-blue-700",
+  DEPOSIT_PAID: "bg-brand-blue-100 text-brand-blue-700",
+  CONFIRMED: "bg-brand-blue-100 text-brand-blue-700",
   ON_THE_WAY: "bg-blue-100 text-blue-700",
   IN_PROGRESS: "bg-blue-100 text-blue-700",
   COMPLETED: "bg-emerald-100 text-emerald-700",
@@ -43,7 +43,7 @@ export default async function ProviderJobsPage() {
             <Link
               key={job.id}
               href={`/provider/jobs/${job.id}`}
-              className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-orange-300"
+              className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-brand-blue-400"
             >
               <div>
                 <p className="font-medium text-neutral-900">

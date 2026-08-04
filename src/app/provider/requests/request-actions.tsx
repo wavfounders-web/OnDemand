@@ -20,7 +20,7 @@ export function RequestActions({ bookingId }: { bookingId: string }) {
         type="button"
         disabled={isPending}
         onClick={() => startTransition(() => acceptRequestAction(bookingId))}
-        className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-orange-600 disabled:opacity-50"
+        className="rounded-lg bg-brand-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-blue-700 disabled:opacity-50"
       >
         Accept
       </button>

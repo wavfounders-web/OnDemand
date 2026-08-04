@@ -21,7 +21,7 @@ export function ProviderCard({ provider }: { provider: ProviderCardData }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold text-neutral-900">{provider.name}</p>
-          <p className="text-sm text-orange-600">{provider.categoryName}</p>
+          <p className="text-sm text-brand-blue-700">{provider.categoryName}</p>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700">
           <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />

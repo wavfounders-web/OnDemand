@@ -20,7 +20,7 @@ export default async function ClientProfilePage() {
       </div>
 
       {!user.isProvider ? (
-        <div className="rounded-2xl border border-dashed border-orange-300 bg-orange-50 p-6">
+        <div className="rounded-2xl border border-dashed border-brand-blue-400 bg-brand-blue-50 p-6">
           <h2 className="font-semibold text-neutral-900">Want to offer services too?</h2>
           <p className="mt-1 text-sm text-neutral-600">
             Switch on your Provider account to list services, accept jobs, and get paid. You&apos;ll

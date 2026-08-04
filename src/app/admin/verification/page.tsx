@@ -50,7 +50,7 @@ export default async function AdminVerificationPage() {
                         href={provider.idDocumentSignedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-orange-600 underline"
+                        className="text-brand-blue-700 underline"
                       >
                         View ID document
                       </a>
@@ -62,7 +62,7 @@ export default async function AdminVerificationPage() {
                         href={provider.certificationSignedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-orange-600 underline"
+                        className="text-brand-blue-700 underline"
                       >
                         View certification / portfolio
                       </a>

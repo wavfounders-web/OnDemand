@@ -91,7 +91,7 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
             <form action={payDeposit}>
               <button
                 type="submit"
-                className="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+                className="rounded-lg bg-brand-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-700"
               >
                 Pay 20% deposit — J${Number(booking.depositAmount).toLocaleString()}
               </button>
@@ -102,7 +102,7 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
             <form action={payFinal}>
               <button
                 type="submit"
-                className="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+                className="rounded-lg bg-brand-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-700"
               >
                 Pay final balance — J${Number(booking.finalAmount).toLocaleString()}
               </button>

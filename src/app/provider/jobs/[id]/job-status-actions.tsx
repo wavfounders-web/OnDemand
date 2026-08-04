@@ -19,7 +19,7 @@ export function JobStatusActions({ bookingId, status }: { bookingId: string; sta
       type="button"
       disabled={isPending}
       onClick={() => startTransition(() => updateJobStatusAction(bookingId, next.status))}
-      className="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:opacity-50"
+      className="rounded-lg bg-brand-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-700 disabled:opacity-50"
     >
       {isPending ? "Updating…" : next.label}
     </button>

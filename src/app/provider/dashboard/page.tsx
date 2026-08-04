@@ -77,15 +77,15 @@ export default async function ProviderDashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
           href="/provider/requests"
-          className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-orange-300"
+          className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-brand-blue-400"
         >
-          <Inbox className="mb-2 h-5 w-5 text-orange-500" />
+          <Inbox className="mb-2 h-5 w-5 text-brand-blue-600" />
           <p className="text-2xl font-semibold text-neutral-900">{pendingCount}</p>
           <p className="text-sm text-neutral-500">Pending requests</p>
         </Link>
         <Link
           href="/provider/jobs"
-          className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-orange-300"
+          className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-brand-blue-400"
         >
           <Briefcase className="mb-2 h-5 w-5 text-blue-500" />
           <p className="text-2xl font-semibold text-neutral-900">{activeCount}</p>
@@ -93,7 +93,7 @@ export default async function ProviderDashboardPage() {
         </Link>
         <Link
           href="/provider/earnings"
-          className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-orange-300"
+          className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-brand-blue-400"
         >
           <Wallet className="mb-2 h-5 w-5 text-emerald-500" />
           <p className="text-2xl font-semibold text-neutral-900">

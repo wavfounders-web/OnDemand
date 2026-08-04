@@ -32,9 +32,9 @@ export default async function AdminDashboardPage() {
           <Link
             key={card.label}
             href={card.href}
-            className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-orange-300"
+            className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-brand-blue-400"
           >
-            <card.icon className="mb-2 h-5 w-5 text-orange-500" />
+            <card.icon className="mb-2 h-5 w-5 text-brand-blue-600" />
             <p className="text-2xl font-semibold text-neutral-900">{card.value}</p>
             <p className="text-sm text-neutral-500">{card.label}</p>
           </Link>

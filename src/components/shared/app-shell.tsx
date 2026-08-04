@@ -50,7 +50,7 @@ export function AppShell({ role, navItems, userName, roleSwitch, children }: App
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                 isActive
-                  ? "bg-orange-50 text-orange-600"
+                  ? "bg-brand-blue-50 text-brand-blue-700"
                   : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
               }`}
             >

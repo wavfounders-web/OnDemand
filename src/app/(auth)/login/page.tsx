@@ -37,7 +37,7 @@ export default function LoginPage() {
                   <input type="hidden" name="redirectTo" value={account.redirectTo} />
                   <button
                     type="submit"
-                    className="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:border-orange-400 hover:text-orange-600"
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:border-brand-blue-400 hover:text-brand-blue-700"
                   >
                     {account.label}
                   </button>

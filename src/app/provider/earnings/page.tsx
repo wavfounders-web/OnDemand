@@ -36,9 +36,9 @@ export default async function ProviderEarningsPage() {
           <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">Paid out</p>
           <p className="mt-1 text-2xl font-semibold text-neutral-900">J${totalPaidOut.toLocaleString()}</p>
         </div>
-        <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-orange-500">Pending payout</p>
-          <p className="mt-1 text-2xl font-semibold text-orange-700">J${pendingPayout.toLocaleString()}</p>
+        <div className="rounded-2xl border border-brand-blue-100 bg-brand-blue-50 p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-brand-blue-600">Pending payout</p>
+          <p className="mt-1 text-2xl font-semibold text-brand-blue-700">J${pendingPayout.toLocaleString()}</p>
         </div>
       </div>
 

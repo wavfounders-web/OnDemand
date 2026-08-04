@@ -33,7 +33,7 @@ export function BookingStepper({ status }: { status: BookingStatus }) {
               isDone
                 ? "bg-emerald-100 text-emerald-700"
                 : isCurrent
-                ? "bg-orange-100 text-orange-700"
+                ? "bg-brand-blue-100 text-brand-blue-700"
                 : "bg-neutral-100 text-neutral-400"
             }`}
           >

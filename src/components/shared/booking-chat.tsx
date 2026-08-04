@@ -88,7 +88,7 @@ export function BookingChat({ bookingId, currentUserId }: { bookingId: string; c
               <div key={message.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
-                    isMine ? "bg-orange-500 text-white" : "bg-neutral-100 text-neutral-800"
+                    isMine ? "bg-brand-blue-600 text-white" : "bg-neutral-100 text-neutral-800"
                   }`}
                 >
                   {!isMine ? <p className="mb-0.5 text-xs font-medium opacity-70">{message.senderName}</p> : null}
@@ -105,7 +105,7 @@ export function BookingChat({ bookingId, currentUserId }: { bookingId: string; c
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Type a message…"
-          className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
+          className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-brand-blue-600 focus:outline-none"
         />
         <button
           type="submit"

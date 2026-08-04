@@ -141,7 +141,7 @@ export function RequestForm({ providerId, services, defaultCategoryId, defaultPa
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:opacity-50"
+        className="rounded-lg bg-brand-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-700 disabled:opacity-50"
       >
         {isPending ? "Sending request…" : "Send request"}
       </button>
