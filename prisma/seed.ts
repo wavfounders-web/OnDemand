@@ -70,6 +70,7 @@ async function main(): Promise<void> {
       rating: 4.8,
       reviews: 21,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1618298363483-e31a31f1a1e2?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "kevin.electrical@ondemand.demo",
@@ -81,6 +82,7 @@ async function main(): Promise<void> {
       rating: 4.9,
       reviews: 34,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "paul.masonry@ondemand.demo",
@@ -92,6 +94,7 @@ async function main(): Promise<void> {
       rating: 4.6,
       reviews: 12,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1614023342667-6f060e9d1e04?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "shauna.carpentry@ondemand.demo",
@@ -103,6 +106,7 @@ async function main(): Promise<void> {
       rating: 4.7,
       reviews: 18,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1507152832244-10d45c7eda57?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "orville.ac@ondemand.demo",
@@ -114,6 +118,7 @@ async function main(): Promise<void> {
       rating: 4.9,
       reviews: 27,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1596529257881-85dfcdc8f880?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "tanya.landscaping@ondemand.demo",
@@ -125,6 +130,7 @@ async function main(): Promise<void> {
       rating: 4.5,
       reviews: 9,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1614174756993-80e8a9ca854b?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "delroy.welding@ondemand.demo",
@@ -136,6 +142,7 @@ async function main(): Promise<void> {
       rating: 4.4,
       reviews: 7,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1769636929231-3cd7f853d038?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "nadine.cleaning@ondemand.demo",
@@ -147,6 +154,7 @@ async function main(): Promise<void> {
       rating: 4.8,
       reviews: 15,
       status: "APPROVED" as const,
+      photo: "https://images.unsplash.com/photo-1507152927179-bc4ebfef7103?q=80&w=400&auto=format&fit=crop",
     },
     {
       email: "richard.plumbing@ondemand.demo",
@@ -158,6 +166,7 @@ async function main(): Promise<void> {
       rating: 0,
       reviews: 0,
       status: "PENDING" as const,
+      photo: "https://images.unsplash.com/photo-1783899557548-72f4f8476a2f?q=80&w=400&auto=format&fit=crop",
     },
   ];
 
@@ -167,7 +176,7 @@ async function main(): Promise<void> {
   for (const seed of providerSeeds) {
     const user = await prisma.user.upsert({
       where: { email: seed.email },
-      update: {},
+      update: { photoUrl: seed.photo },
       create: {
         email: seed.email,
         name: seed.name,
@@ -176,6 +185,7 @@ async function main(): Promise<void> {
         isProvider: true,
         parish: seed.parish,
         emailVerified: new Date(),
+        photoUrl: seed.photo,
       },
     });
 

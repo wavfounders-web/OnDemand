@@ -1,14 +1,39 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "motion/react";
 import { Star, MapPin, Check, Send } from "lucide-react";
 import { ImmersiveSection } from "./immersive-section";
 
 const MOCK_PROVIDERS = [
-  { name: "Marcia Reid", trade: "Plumbing", rating: "4.8", price: "4,500" },
-  { name: "Kevin Brown", trade: "Electrical", rating: "4.9", price: "5,000" },
-  { name: "Orville Thompson", trade: "AC & Refrigeration", rating: "4.9", price: "5,200" },
-  { name: "Nadine Williams", trade: "Cleaning", rating: "4.8", price: "3,500" },
+  {
+    name: "Marcia Reid",
+    trade: "Plumbing",
+    rating: "4.8",
+    price: "4,500",
+    photo: "https://images.unsplash.com/photo-1618298363483-e31a31f1a1e2?q=80&w=200&auto=format&fit=crop",
+  },
+  {
+    name: "Kevin Brown",
+    trade: "Electrical",
+    rating: "4.9",
+    price: "5,000",
+    photo: "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?q=80&w=200&auto=format&fit=crop",
+  },
+  {
+    name: "Orville Thompson",
+    trade: "AC & Refrigeration",
+    rating: "4.9",
+    price: "5,200",
+    photo: "https://images.unsplash.com/photo-1596529257881-85dfcdc8f880?q=80&w=200&auto=format&fit=crop",
+  },
+  {
+    name: "Nadine Williams",
+    trade: "Cleaning",
+    rating: "4.8",
+    price: "3,500",
+    photo: "https://images.unsplash.com/photo-1507152927179-bc4ebfef7103?q=80&w=200&auto=format&fit=crop",
+  },
 ];
 
 export function ProductPreview() {
@@ -54,9 +79,14 @@ export function ProductPreview() {
               {MOCK_PROVIDERS.map((provider) => (
                 <div key={provider.name} className="rounded-xl border border-neutral-200 p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-semibold text-neutral-900">{provider.name}</p>
-                      <p className="text-xs text-brand-blue-600">{provider.trade}</p>
+                    <div className="flex items-center gap-2.5">
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
+                        <Image src={provider.photo} alt={provider.name} fill className="object-cover" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-neutral-900">{provider.name}</p>
+                        <p className="text-xs text-brand-blue-600">{provider.trade}</p>
+                      </div>
                     </div>
                     <span className="flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
                       <Star className="h-3 w-3 fill-amber-400 text-amber-400" />

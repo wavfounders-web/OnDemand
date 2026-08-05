@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Star, MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -36,20 +37,31 @@ export default async function ProviderProfilePage({ params }: ProviderProfilePag
     <div className="mx-auto max-w-4xl">
       <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <h1 className="text-2xl font-semibold text-neutral-900">{provider.user.name}</h1>
-            <p className="mt-1 flex items-center gap-1 text-sm text-neutral-500">
-              <MapPin className="h-4 w-4" />
-              {parish.replace("_", " ")}
-            </p>
-            <div className="mt-2 flex items-center gap-1 text-sm text-neutral-700">
-              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-              <span className="font-medium">
-                {provider.averageRating > 0 ? provider.averageRating.toFixed(1) : "New provider"}
-              </span>
-              {provider.reviewCount > 0 ? (
-                <span className="text-neutral-400">({provider.reviewCount} reviews)</span>
-              ) : null}
+          <div className="flex items-center gap-4">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-brand-blue-50 ring-4 ring-white shadow-md sm:h-24 sm:w-24">
+              {provider.user.photoUrl ? (
+                <Image src={provider.user.photoUrl} alt={provider.user.name} fill className="object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-brand-blue-600">
+                  {provider.user.name.charAt(0)}
+                </div>
+              )}
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-neutral-900">{provider.user.name}</h1>
+              <p className="mt-1 flex items-center gap-1 text-sm text-neutral-500">
+                <MapPin className="h-4 w-4" />
+                {parish.replace("_", " ")}
+              </p>
+              <div className="mt-2 flex items-center gap-1 text-sm text-neutral-700">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                <span className="font-medium">
+                  {provider.averageRating > 0 ? provider.averageRating.toFixed(1) : "New provider"}
+                </span>
+                {provider.reviewCount > 0 ? (
+                  <span className="text-neutral-400">({provider.reviewCount} reviews)</span>
+                ) : null}
+              </div>
             </div>
           </div>
         </div>

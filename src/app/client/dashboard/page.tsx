@@ -36,6 +36,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     averageRating: service.provider.averageRating,
     reviewCount: service.provider.reviewCount,
     bio: service.provider.bio,
+    photoUrl: service.provider.user.photoUrl,
   }));
 
   return (
