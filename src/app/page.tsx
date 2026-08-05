@@ -1,4 +1,3 @@
-import { auth } from "@/lib/auth";
 import { Hero } from "@/components/marketing/hero";
 import { HowItWorks } from "@/components/marketing/how-it-works";
 import { ProductPreview } from "@/components/marketing/product-preview";
@@ -7,24 +6,15 @@ import { TrustSection } from "@/components/marketing/trust-section";
 import { CtaBanner } from "@/components/marketing/cta-banner";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 
-function roleHomeHref(user: { isAdmin: boolean; isProvider: boolean; isClient: boolean }): string {
-  if (user.isAdmin) return "/admin/dashboard";
-  if (user.isProvider) return "/provider/dashboard";
-  return "/client/dashboard";
-}
-
-export default async function HomePage() {
-  const session = await auth();
-  const dashboardHref = session?.user ? roleHomeHref(session.user) : null;
-
+export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col">
-      <Hero dashboardHref={dashboardHref} />
+      <Hero />
       <HowItWorks />
       <ProductPreview />
       <CategoryShowcase />
       <TrustSection />
-      <CtaBanner dashboardHref={dashboardHref} />
+      <CtaBanner />
       <MarketingFooter />
     </main>
   );

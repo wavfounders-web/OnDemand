@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import { AppSessionProvider } from "@/components/providers/session-provider";
+import { CookieNotice } from "@/components/shared/cookie-notice";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-neutral-50 text-neutral-900">
         <AppSessionProvider>{children}</AppSessionProvider>
+        <CookieNotice />
       </body>
     </html>
   );

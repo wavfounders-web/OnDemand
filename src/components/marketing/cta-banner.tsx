@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ImmersiveSection } from "./immersive-section";
 
-export function CtaBanner({ dashboardHref }: { dashboardHref: string | null }) {
+export function CtaBanner() {
   return (
     <section className="mx-auto max-w-6xl px-6 pb-24 sm:px-10">
       <ImmersiveSection
@@ -19,10 +19,10 @@ export function CtaBanner({ dashboardHref }: { dashboardHref: string | null }) {
             Join clients and providers across Kingston &amp; St. Andrew already using OnDemand.
           </p>
           <Link
-            href={dashboardHref ?? "/login"}
+            href="/login"
             className="mt-8 inline-block rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-brand-blue-700 shadow-lg transition hover:bg-brand-green-100"
           >
-            {dashboardHref ? "Go to Dashboard" : "Create your account"}
+            Create your account
           </Link>
         </div>
       </ImmersiveSection>
