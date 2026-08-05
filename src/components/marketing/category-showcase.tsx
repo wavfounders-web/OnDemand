@@ -1,29 +1,64 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { Wrench, Zap, Hammer, Ruler, Snowflake, Trees, Flame, SprayCan, ArrowUpRight } from "lucide-react";
-import { ImmersiveSection } from "./immersive-section";
 
 const CATEGORIES = [
-  { name: "Plumbing", icon: Wrench },
-  { name: "Electrical", icon: Zap },
-  { name: "Masonry", icon: Hammer },
-  { name: "Carpentry", icon: Ruler },
-  { name: "AC & Refrigeration", icon: Snowflake },
-  { name: "Landscaping", icon: Trees },
-  { name: "Welding", icon: Flame },
-  { name: "Cleaning", icon: SprayCan },
+  {
+    name: "Plumbing",
+    icon: Wrench,
+    description: "Leak repairs, pipe installs, and drainage — fixed right the first time.",
+    photo: "https://images.unsplash.com/photo-1676210133055-eab6ef033ce3?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    name: "Electrical",
+    icon: Zap,
+    description: "Wiring, panel upgrades, and troubleshooting from licensed electricians.",
+    photo: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    name: "Masonry",
+    icon: Hammer,
+    description: "Block work, tiling, and finishing for lasting structural repairs.",
+    photo: "https://images.unsplash.com/photo-1637986793694-951832cc52c5?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    name: "Carpentry",
+    icon: Ruler,
+    description: "Custom furniture, cabinetry, and structural woodwork.",
+    photo: "https://images.unsplash.com/photo-1679797850019-3d0d8659a695?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    name: "AC & Refrigeration",
+    icon: Snowflake,
+    description: "Installation, servicing, and repair to keep you cool.",
+    photo: "https://images.unsplash.com/photo-1642749776312-aa42ce20c9f5?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    name: "Landscaping",
+    icon: Trees,
+    description: "Lawn care, garden design, and yard cleanups.",
+    photo: "https://images.unsplash.com/photo-1734303023491-db8037a21f09?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    name: "Welding",
+    icon: Flame,
+    description: "Gates, grilles, and structural welding built to last.",
+    photo: "https://images.unsplash.com/photo-1466779561253-0a08336ba2ab?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    name: "Cleaning",
+    icon: SprayCan,
+    description: "Residential and post-construction deep cleaning.",
+    photo: "https://images.unsplash.com/photo-1740657254989-42fe9c3b8cce?q=80&w=1200&auto=format&fit=crop",
+  },
 ];
 
 export function CategoryShowcase() {
   return (
-    <ImmersiveSection
-      photoSrc="https://images.unsplash.com/photo-1679797850019-3d0d8659a695?q=80&w=2400&auto=format&fit=crop"
-      photoAlt="A carpenter shaping a piece of wood"
-      overlay="bg-[linear-gradient(160deg,rgba(15,31,77,0.95)_0%,rgba(15,31,77,0.9)_50%,rgba(5,150,105,0.45)_100%)]"
-      className="py-24"
-    >
+    <section className="bg-brand-blue-900 py-24">
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -47,24 +82,35 @@ export function CategoryShowcase() {
           {CATEGORIES.map((category, index) => (
             <motion.div
               key={category.name}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: index * 0.05 }}
+              transition={{ duration: 0.5, delay: index * 0.06 }}
             >
               <Link
                 href="/login"
-                className="group flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition hover:border-brand-green-400/40 hover:bg-white/[0.08]"
+                className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl border border-white/10 transition hover:border-brand-green-400/50"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-brand-green-400 transition group-hover:bg-brand-green-400 group-hover:text-brand-blue-900">
-                  <category.icon className="h-5 w-5" />
-                </span>
-                <span className="text-sm font-medium text-white">{category.name}</span>
+                <Image
+                  src={category.photo}
+                  alt={`A professional providing ${category.name.toLowerCase()} services`}
+                  fill
+                  className="object-cover transition duration-500 ease-out group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,31,77,0.15)_0%,rgba(10,20,45,0.55)_55%,rgba(10,20,45,0.95)_100%)]" />
+
+                <div className="relative p-4 sm:p-5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-brand-green-400 backdrop-blur transition group-hover:bg-brand-green-400 group-hover:text-brand-blue-900">
+                    <category.icon className="h-4 w-4" />
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-white">{category.name}</p>
+                  <p className="mt-1 text-xs leading-snug text-white/70">{category.description}</p>
+                </div>
               </Link>
             </motion.div>
           ))}
         </div>
       </div>
-    </ImmersiveSection>
+    </section>
   );
 }
