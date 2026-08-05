@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowLeftRight } from "lucide-react";
 import { SignOutButton } from "./sign-out-button";
+import { Avatar } from "./avatar";
 
 export interface NavItem {
   label: string;
@@ -21,11 +22,12 @@ interface AppShellProps {
   role: "Client" | "Provider" | "Admin";
   navItems: NavItem[];
   userName: string;
+  userPhotoUrl?: string | null;
   roleSwitch?: RoleSwitch;
   children: ReactNode;
 }
 
-export function AppShell({ role, navItems, userName, roleSwitch, children }: AppShellProps) {
+export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, children }: AppShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -72,7 +74,10 @@ export function AppShell({ role, navItems, userName, roleSwitch, children }: App
             {roleSwitch.label}
           </Link>
         ) : null}
-        <p className="truncate px-3 py-1 text-xs text-neutral-400">{userName}</p>
+        <div className="flex items-center gap-2.5 px-3 py-1">
+          <Avatar src={userPhotoUrl} name={userName} size={28} />
+          <p className="truncate text-xs text-neutral-500">{userName}</p>
+        </div>
         <SignOutButton />
       </div>
     </div>

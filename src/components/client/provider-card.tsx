@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Star, MapPin } from "lucide-react";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
+import { Avatar } from "@/components/shared/avatar";
 
 export interface ProviderCardData {
   providerId: string;
@@ -23,15 +23,7 @@ export function ProviderCard({ provider }: { provider: ProviderCardData }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-brand-blue-50 ring-2 ring-white shadow-sm">
-            {provider.photoUrl ? (
-              <Image src={provider.photoUrl} alt={provider.name} fill className="object-cover" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-brand-blue-600">
-                {provider.name.charAt(0)}
-              </div>
-            )}
-          </div>
+          <Avatar src={provider.photoUrl} name={provider.name} size={48} className="ring-2 ring-white shadow-sm" />
           <div>
             <p className="font-semibold text-neutral-900">{provider.name}</p>
             <p className="text-sm text-brand-blue-600">{provider.categoryName}</p>

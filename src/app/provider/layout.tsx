@@ -21,6 +21,7 @@ export default async function ProviderLayout({ children }: { children: ReactNode
       role="Provider"
       navItems={NAV_ITEMS}
       userName={session.user.name ?? session.user.email ?? "Provider"}
+      userPhotoUrl={session.user.photoUrl}
       roleSwitch={session.user.isClient ? { label: "Switch to Client", href: "/client/dashboard" } : undefined}
     >
       {children}

@@ -9,6 +9,7 @@ declare module "next-auth" {
       isAdmin: boolean;
       providerProfileId: string | null;
       providerVerificationStatus: "PENDING" | "APPROVED" | "REJECTED" | null;
+      photoUrl: string | null;
     } & DefaultSession["user"];
   }
 
@@ -27,5 +28,6 @@ declare module "@auth/core/jwt" {
     isAdmin: boolean;
     providerProfileId: string | null;
     providerVerificationStatus: "PENDING" | "APPROVED" | "REJECTED" | null;
+    photoUrl: string | null;
   }
 }

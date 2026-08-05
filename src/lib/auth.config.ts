@@ -24,6 +24,7 @@ export const authConfig: NextAuthConfig = {
       session.user.isAdmin = token.isAdmin;
       session.user.providerProfileId = token.providerProfileId;
       session.user.providerVerificationStatus = token.providerVerificationStatus;
+      session.user.photoUrl = token.photoUrl;
       return session;
     },
     authorized({ auth, request }) {

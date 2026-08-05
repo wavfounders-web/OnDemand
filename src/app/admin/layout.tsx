@@ -18,7 +18,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (!session?.user?.isAdmin) redirect("/login");
 
   return (
-    <AppShell role="Admin" navItems={NAV_ITEMS} userName={session.user.name ?? session.user.email ?? "Admin"}>
+    <AppShell
+      role="Admin"
+      navItems={NAV_ITEMS}
+      userName={session.user.name ?? session.user.email ?? "Admin"}
+      userPhotoUrl={session.user.photoUrl}
+    >
       {children}
     </AppShell>
   );

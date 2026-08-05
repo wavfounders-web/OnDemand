@@ -23,9 +23,12 @@ function slugify(name: string): string {
 }
 
 async function main(): Promise<void> {
+  const adminPhoto = "https://images.unsplash.com/photo-1585240975858-7264fd020798?q=80&w=400&auto=format&fit=crop";
+  const clientPhoto = "https://images.unsplash.com/photo-1651684215020-f7a5b6610f23?q=80&w=400&auto=format&fit=crop";
+
   const admin = await prisma.user.upsert({
     where: { email: "admin@ondemand.demo" },
-    update: {},
+    update: { photoUrl: adminPhoto },
     create: {
       email: "admin@ondemand.demo",
       name: "OnDemand Admin",
@@ -33,12 +36,13 @@ async function main(): Promise<void> {
       isClient: false,
       parish: "KINGSTON",
       emailVerified: new Date(),
+      photoUrl: adminPhoto,
     },
   });
 
   const client = await prisma.user.upsert({
     where: { email: "client@ondemand.demo" },
-    update: {},
+    update: { photoUrl: clientPhoto },
     create: {
       email: "client@ondemand.demo",
       name: "Andre Campbell",
@@ -46,6 +50,7 @@ async function main(): Promise<void> {
       isClient: true,
       parish: "ST_ANDREW",
       emailVerified: new Date(),
+      photoUrl: clientPhoto,
     },
   });
 

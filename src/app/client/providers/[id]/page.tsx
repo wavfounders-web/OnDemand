@@ -1,10 +1,10 @@
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Star, MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ParishMap } from "@/components/shared/parish-map-loader";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
+import { Avatar } from "@/components/shared/avatar";
 
 interface ProviderProfilePageProps {
   params: Promise<{ id: string }>;
@@ -39,15 +39,12 @@ export default async function ProviderProfilePage({ params }: ProviderProfilePag
       <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div className="flex items-center gap-4">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-brand-blue-50 ring-4 ring-white shadow-md sm:h-24 sm:w-24">
-              {provider.user.photoUrl ? (
-                <Image src={provider.user.photoUrl} alt={provider.user.name} fill className="object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-brand-blue-600">
-                  {provider.user.name.charAt(0)}
-                </div>
-              )}
-            </div>
+            <Avatar
+              src={provider.user.photoUrl}
+              name={provider.user.name}
+              size={88}
+              className="ring-4 ring-white shadow-md"
+            />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold text-neutral-900">{provider.user.name}</h1>

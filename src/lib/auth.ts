@@ -62,6 +62,7 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
           token.isAdmin = dbUser.isAdmin;
           token.providerProfileId = dbUser.providerProfile?.id ?? null;
           token.providerVerificationStatus = dbUser.providerProfile?.verificationStatus ?? null;
+          token.photoUrl = dbUser.photoUrl;
         }
       }
 
