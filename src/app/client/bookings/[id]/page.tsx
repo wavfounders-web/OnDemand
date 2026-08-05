@@ -28,7 +28,7 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
 
   await expireStaleRequests();
   if (sessionId) {
-    await confirmCheckoutSession(sessionId);
+    await confirmCheckoutSession(sessionId, session.user.id);
   }
 
   const booking = await prisma.booking.findUnique({

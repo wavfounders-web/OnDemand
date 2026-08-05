@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { createBookingRequest, BookingError } from "@/lib/services/booking";
 import { createBookingRequestSchema } from "@/lib/validations/booking";
+import { validateUploadedFile, IMAGE_UPLOAD_OPTIONS } from "@/lib/validations/file-upload";
 import { uploadPublicFile, STORAGE_BUCKETS } from "@/lib/services/storage";
 
 export interface RequestActionState {
@@ -38,6 +39,7 @@ export async function submitBookingRequestAction(
 
   const photos: string[] = [];
   for (const file of photoFiles.slice(0, 5)) {
+    if (validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS)) continue;
     try {
       const path = `${session.user.id}/${Date.now()}-${file.name}`;
       const url = await uploadPublicFile(STORAGE_BUCKETS.bookingPhotos, path, file);

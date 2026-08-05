@@ -11,8 +11,3 @@ export const upsertProviderServiceSchema = z.object({
   description: z.string().trim().max(500).optional(),
 });
 
-export const submitVerificationDocumentsSchema = z.object({
-  idDocumentUrl: z.string().url("Upload a valid ID document."),
-  certificationUrl: z.string().url().optional().or(z.literal("")),
-  portfolioUrls: z.array(z.string().url()).max(10).optional(),
-});

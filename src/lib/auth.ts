@@ -4,8 +4,19 @@ import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/lib/auth.config";
+import { DEMO_ACCOUNTS } from "@/lib/demo-accounts";
 
-const isDemoModeEnabled = process.env.DEMO_MODE === "true";
+/**
+ * Hard-gated on Vercel's own VERCEL_ENV in addition to the DEMO_MODE flag --
+ * deliberately not NODE_ENV, since `next start` (used for local production-
+ * build testing) also sets NODE_ENV=production and would otherwise disable
+ * demo mode locally too. VERCEL_ENV is only ever "production" on the actual
+ * deployed production site (undefined locally, "preview" on preview
+ * deployments), so this guard closes the real risk -- accidentally leaving
+ * DEMO_MODE=true on the live public deployment -- without breaking local
+ * testing. Demo mode can still be enabled on preview deployments if wanted.
+ */
+const isDemoModeEnabled = process.env.DEMO_MODE === "true" && process.env.VERCEL_ENV !== "production";
 
 export const { handlers, auth, signIn, signOut, unstable_update: updateSession } = NextAuth({
   ...authConfig,
@@ -25,7 +36,7 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         if (!isDemoModeEnabled) return null;
 
         const email = typeof credentials?.email === "string" ? credentials.email : null;
-        if (!email || !email.endsWith("@ondemand.demo")) return null;
+        if (!email || !DEMO_ACCOUNTS.has(email)) return null;
 
         const user = await prisma.user.findUnique({ where: { email } });
         return user ?? null;

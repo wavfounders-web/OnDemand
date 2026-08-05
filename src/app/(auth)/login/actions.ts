@@ -3,17 +3,23 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/lib/auth";
 import { emailSchema } from "@/lib/validations/auth";
+import { DEMO_ACCOUNTS } from "@/lib/demo-accounts";
+import { isRateLimited } from "@/lib/rate-limit";
 
 export interface LoginActionState {
   error?: string;
   success?: boolean;
 }
 
-const DEMO_ACCOUNTS = new Set([
-  "client@ondemand.demo",
-  "marcia.plumbing@ondemand.demo",
-  "admin@ondemand.demo",
+const ALLOWED_REDIRECTS = new Set([
+  "/",
+  "/client/dashboard",
+  "/provider/dashboard",
+  "/admin/dashboard",
 ]);
+
+const MAGIC_LINK_MAX_ATTEMPTS = 5;
+const MAGIC_LINK_WINDOW_MS = 15 * 60 * 1000;
 
 export async function requestMagicLinkAction(
   _prevState: LoginActionState,
@@ -22,6 +28,10 @@ export async function requestMagicLinkAction(
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address." };
+  }
+
+  if (isRateLimited(`magic-link:${parsed.data}`, MAGIC_LINK_MAX_ATTEMPTS, MAGIC_LINK_WINDOW_MS)) {
+    return { error: "Too many sign-in attempts for this email. Please try again in a few minutes." };
   }
 
   try {
@@ -42,9 +52,11 @@ export async function demoSignInAction(formData: FormData): Promise<void> {
     throw new Error("Unknown demo account.");
   }
 
-  const redirectTo = formData.get("redirectTo");
-  await signIn("demo-login", {
-    email,
-    redirectTo: typeof redirectTo === "string" ? redirectTo : "/",
-  });
+  const requestedRedirect = formData.get("redirectTo");
+  const redirectTo =
+    typeof requestedRedirect === "string" && ALLOWED_REDIRECTS.has(requestedRedirect)
+      ? requestedRedirect
+      : "/";
+
+  await signIn("demo-login", { email, redirectTo });
 }

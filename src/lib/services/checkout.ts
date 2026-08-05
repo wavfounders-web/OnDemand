@@ -47,7 +47,7 @@ async function createCheckoutSession(
         quantity: 1,
       },
     ],
-    metadata: { bookingId, paymentType },
+    metadata: { bookingId, paymentType, clientId },
     success_url: `${APP_URL}/client/bookings/${bookingId}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${APP_URL}/client/bookings/${bookingId}?payment=cancelled`,
   });
@@ -72,18 +72,19 @@ export function createFinalCheckoutSession(bookingId: string, clientId: string) 
  * This lets the demo work end-to-end without a publicly reachable webhook endpoint;
  * the webhook route provides the production-correct path once deployed.
  */
-export async function confirmCheckoutSession(sessionId: string): Promise<void> {
+export async function confirmCheckoutSession(sessionId: string, requestingClientId: string): Promise<void> {
   const session = await stripe.checkout.sessions.retrieve(sessionId);
   if (session.payment_status !== "paid") return;
 
   const bookingId = session.metadata?.bookingId;
   const paymentType = session.metadata?.paymentType;
-  if (!bookingId || !paymentType) return;
+  const sessionClientId = session.metadata?.clientId;
+  if (!bookingId || !paymentType || sessionClientId !== requestingClientId) return;
 
   const transactionRef = typeof session.payment_intent === "string" ? session.payment_intent : session.id;
 
   const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
-  if (!booking) return;
+  if (!booking || booking.clientId !== requestingClientId) return;
 
   if (paymentType === "DEPOSIT" && !booking.depositPaid) {
     await markDepositPaidAndConfirm(bookingId, transactionRef);

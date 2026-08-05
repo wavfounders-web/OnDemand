@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { updateProviderProfileSchema, upsertProviderServiceSchema } from "@/lib/validations/provider";
+import { validateUploadedFile, DOCUMENT_UPLOAD_OPTIONS } from "@/lib/validations/file-upload";
 import { uploadRestrictedFile, STORAGE_BUCKETS } from "@/lib/services/storage";
+import { logger } from "@/lib/logger";
 
 export interface FormActionState {
   error?: string;
@@ -73,19 +75,33 @@ export async function submitVerificationDocumentsAction(
     return { error: "Upload a government-issued ID document." };
   }
 
-  const idDocumentPath = await uploadRestrictedFile(
-    STORAGE_BUCKETS.providerDocuments,
-    `${userId}/id-${Date.now()}-${idDocument.name}`,
-    idDocument
-  );
+  const idDocumentError = validateUploadedFile(idDocument, DOCUMENT_UPLOAD_OPTIONS);
+  if (idDocumentError) return { error: idDocumentError };
 
-  let certificationPath: string | undefined;
   if (certification instanceof File && certification.size > 0) {
-    certificationPath = await uploadRestrictedFile(
+    const certificationError = validateUploadedFile(certification, DOCUMENT_UPLOAD_OPTIONS);
+    if (certificationError) return { error: certificationError };
+  }
+
+  let idDocumentPath: string;
+  let certificationPath: string | undefined;
+  try {
+    idDocumentPath = await uploadRestrictedFile(
       STORAGE_BUCKETS.providerDocuments,
-      `${userId}/cert-${Date.now()}-${certification.name}`,
-      certification
+      `${userId}/id-${Date.now()}-${idDocument.name}`,
+      idDocument
     );
+
+    if (certification instanceof File && certification.size > 0) {
+      certificationPath = await uploadRestrictedFile(
+        STORAGE_BUCKETS.providerDocuments,
+        `${userId}/cert-${Date.now()}-${certification.name}`,
+        certification
+      );
+    }
+  } catch (error: unknown) {
+    logger.error("Verification document upload failed", error);
+    return { error: "Could not upload your documents. Please try again." };
   }
 
   await prisma.providerProfile.update({
