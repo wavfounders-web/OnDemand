@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { Star, MapPin, Check, Send } from "lucide-react";
-import { DecorativeBlobs } from "./decorative-blobs";
+import { ImmersiveSection } from "./immersive-section";
 
 const MOCK_PROVIDERS = [
   { name: "Marcia Reid", trade: "Plumbing", rating: "4.8", price: "4,500" },
@@ -13,18 +13,27 @@ const MOCK_PROVIDERS = [
 
 export function ProductPreview() {
   return (
-    <section className="relative overflow-hidden bg-brand-cream py-28">
-      <DecorativeBlobs variant="light" />
-
+    <ImmersiveSection
+      photoSrc="https://images.unsplash.com/photo-1676210133055-eab6ef033ce3?q=80&w=2400&auto=format&fit=crop"
+      photoAlt="A plumber at work under a sink"
+      overlay="bg-[linear-gradient(180deg,rgba(15,31,77,0.93)_0%,rgba(10,20,45,0.9)_100%)] backdrop-blur-[2px]"
+      className="py-28"
+    >
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
-        <div className="mb-16 max-w-xl">
-          <p className="text-sm font-semibold uppercase tracking-widest text-brand-blue-600">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+          className="mb-16 max-w-xl"
+        >
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-green-400">
             See it in action
           </p>
-          <h2 className="font-display mt-3 text-3xl font-medium tracking-tight text-brand-ink sm:text-4xl">
+          <h2 className="font-display mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">
             One app, from first message to finished job.
           </h2>
-        </div>
+        </motion.div>
 
         <div className="relative mx-auto max-w-3xl pb-10">
           {/* Main browser-style card: browse feed */}
@@ -116,6 +125,6 @@ export function ProductPreview() {
           </motion.div>
         </div>
       </div>
-    </section>
+    </ImmersiveSection>
   );
 }

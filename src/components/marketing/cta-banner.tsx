@@ -1,14 +1,14 @@
 import Link from "next/link";
+import { ImmersiveSection } from "./immersive-section";
 
 export function CtaBanner({ dashboardHref }: { dashboardHref: string | null }) {
   return (
     <section className="mx-auto max-w-6xl px-6 pb-24 sm:px-10">
-      <div
-        className="relative overflow-hidden rounded-[2rem] px-8 py-16 text-center sm:px-16"
-        style={{
-          background:
-            "linear-gradient(120deg, #0f1f4d 0%, #1d4ed8 55%, #10b981 100%)",
-        }}
+      <ImmersiveSection
+        photoSrc="https://images.unsplash.com/photo-1466779561253-0a08336ba2ab?q=80&w=2400&auto=format&fit=crop"
+        photoAlt="A welder at work, sparks flying"
+        overlay="bg-[linear-gradient(120deg,rgba(15,31,77,0.92)_0%,rgba(29,78,216,0.82)_55%,rgba(16,185,129,0.65)_100%)]"
+        className="rounded-[2rem] px-8 py-16 text-center sm:px-16"
       >
         <div className="bg-grain absolute inset-0" />
         <div className="relative">
@@ -25,7 +25,7 @@ export function CtaBanner({ dashboardHref }: { dashboardHref: string | null }) {
             {dashboardHref ? "Go to Dashboard" : "Create your account"}
           </Link>
         </div>
-      </div>
+      </ImmersiveSection>
     </section>
   );
 }

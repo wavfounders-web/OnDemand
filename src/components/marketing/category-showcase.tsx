@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Wrench, Zap, Hammer, Ruler, Snowflake, Trees, Flame, SprayCan, ArrowUpRight } from "lucide-react";
-import { DecorativeBlobs } from "./decorative-blobs";
+import { ImmersiveSection } from "./immersive-section";
 
 const CATEGORIES = [
   { name: "Plumbing", icon: Wrench },
@@ -18,8 +18,12 @@ const CATEGORIES = [
 
 export function CategoryShowcase() {
   return (
-    <section className="relative overflow-hidden bg-brand-blue-900 py-24">
-      <DecorativeBlobs variant="dark" />
+    <ImmersiveSection
+      photoSrc="https://images.unsplash.com/photo-1679797850019-3d0d8659a695?q=80&w=2400&auto=format&fit=crop"
+      photoAlt="A carpenter shaping a piece of wood"
+      overlay="bg-[linear-gradient(160deg,rgba(15,31,77,0.95)_0%,rgba(15,31,77,0.9)_50%,rgba(5,150,105,0.45)_100%)]"
+      className="py-24"
+    >
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -61,6 +65,6 @@ export function CategoryShowcase() {
           ))}
         </div>
       </div>
-    </section>
+    </ImmersiveSection>
   );
 }

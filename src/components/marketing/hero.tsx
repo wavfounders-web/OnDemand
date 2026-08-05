@@ -1,8 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, type Variants } from "motion/react";
+import { motion, useScroll, useTransform, type Variants } from "motion/react";
 import { Star, ShieldCheck, Users } from "lucide-react";
 import { MarketingNav } from "./marketing-nav";
 
@@ -16,9 +17,14 @@ const fadeUp: Variants = {
 };
 
 export function Hero({ dashboardHref }: { dashboardHref: string | null }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
+
   return (
-    <section className="relative isolate overflow-hidden bg-brand-ink">
-      <div className="absolute inset-0">
+    <section ref={ref} className="relative isolate overflow-hidden bg-brand-ink">
+      <motion.div style={{ y, scale }} className="absolute inset-0">
         <Image
           src="https://images.unsplash.com/photo-1549923746-c502d488b3ea?q=80&w=2400&auto=format&fit=crop"
           alt="A service provider and client shaking hands, smiling"
@@ -34,7 +40,7 @@ export function Hero({ dashboardHref }: { dashboardHref: string | null }) {
           }}
         />
         <div className="bg-grain absolute inset-0" />
-      </div>
+      </motion.div>
 
       <MarketingNav dashboardHref={dashboardHref} />
 
