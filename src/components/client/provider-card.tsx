@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Star, MapPin } from "lucide-react";
+import { VerifiedBadge } from "@/components/shared/verified-badge";
 
 export interface ProviderCardData {
   providerId: string;
@@ -34,6 +35,7 @@ export function ProviderCard({ provider }: { provider: ProviderCardData }) {
           <div>
             <p className="font-semibold text-neutral-900">{provider.name}</p>
             <p className="text-sm text-brand-blue-600">{provider.categoryName}</p>
+            <VerifiedBadge className="mt-1" />
           </div>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700">

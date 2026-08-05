@@ -35,9 +35,10 @@ export function AppShell({ role, navItems, userName, roleSwitch, children }: App
         <Link href="/" className="text-lg font-semibold tracking-tight">
           OnDemand
         </Link>
-        <p className="mt-1 text-xs font-medium uppercase tracking-wide text-neutral-400">
-          {role}
-        </p>
+        <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-blue-50 px-3 py-1 text-xs font-semibold text-brand-blue-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-blue-600" />
+          Viewing as {role}
+        </span>
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
@@ -65,7 +66,7 @@ export function AppShell({ role, navItems, userName, roleSwitch, children }: App
         {roleSwitch ? (
           <Link
             href={roleSwitch.href}
-            className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
+            className="mb-2 flex items-center gap-3 rounded-lg border border-brand-blue-100 bg-brand-blue-50 px-3 py-2.5 text-sm font-medium text-brand-blue-700 transition hover:border-brand-blue-200 hover:bg-brand-blue-100"
           >
             <ArrowLeftRight className="h-4 w-4" />
             {roleSwitch.label}

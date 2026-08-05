@@ -49,11 +49,37 @@ export default async function ProviderJobDetailPage({ params }: JobDetailPagePro
             <MapPin className="h-4 w-4 text-neutral-400" />
             {booking.addressLine}, {booking.parish.replace("_", " ")}
           </p>
-          <p className="flex items-center gap-2">
-            <Banknote className="h-4 w-4 text-neutral-400" />
-            Deposit {booking.depositPaid ? "paid" : "pending"} · Final{" "}
-            {booking.finalPaid ? "paid" : "pending"}
+        </div>
+
+        <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+          <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            <Banknote className="h-3.5 w-3.5" />
+            Cost breakdown
           </p>
+          <div className="space-y-1.5 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-neutral-600">Deposit (20%)</span>
+              <span className="font-medium text-neutral-900">
+                J${Number(booking.depositAmount).toLocaleString()}
+                {booking.depositPaid ? (
+                  <span className="ml-2 text-xs font-medium text-emerald-600">Paid</span>
+                ) : (
+                  <span className="ml-2 text-xs font-medium text-neutral-400">Pending</span>
+                )}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-neutral-600">Balance (80%)</span>
+              <span className="font-medium text-neutral-900">
+                J${Number(booking.finalAmount).toLocaleString()}
+                {booking.finalPaid ? (
+                  <span className="ml-2 text-xs font-medium text-emerald-600">Paid</span>
+                ) : (
+                  <span className="ml-2 text-xs font-medium text-neutral-400">Pending</span>
+                )}
+              </span>
+            </div>
+          </div>
         </div>
 
         <p className="mt-4 text-sm text-neutral-700">{booking.description}</p>

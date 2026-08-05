@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Star, MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ParishMap } from "@/components/shared/parish-map-loader";
+import { VerifiedBadge } from "@/components/shared/verified-badge";
 
 interface ProviderProfilePageProps {
   params: Promise<{ id: string }>;
@@ -48,7 +49,10 @@ export default async function ProviderProfilePage({ params }: ProviderProfilePag
               )}
             </div>
             <div>
-              <h1 className="text-2xl font-semibold text-neutral-900">{provider.user.name}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-semibold text-neutral-900">{provider.user.name}</h1>
+                <VerifiedBadge />
+              </div>
               <p className="mt-1 flex items-center gap-1 text-sm text-neutral-500">
                 <MapPin className="h-4 w-4" />
                 {parish.replace("_", " ")}
