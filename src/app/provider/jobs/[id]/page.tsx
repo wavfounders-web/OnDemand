@@ -31,58 +31,58 @@ export default async function ProviderJobDetailPage({ params }: JobDetailPagePro
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-hairline bg-panel p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-neutral-900">{booking.category.name}</h1>
-            <p className="text-sm text-neutral-500">for {booking.client.name}</p>
+            <h1 className="text-xl font-semibold text-ink">{booking.category.name}</h1>
+            <p className="text-sm text-ink-faint">for {booking.client.name}</p>
           </div>
           <BookingStepper status={booking.status} />
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-3 text-sm text-neutral-600 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 text-sm text-ink-soft sm:grid-cols-2">
           <p className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-neutral-400" />
+            <Calendar className="h-4 w-4 text-ink-faint" />
             {booking.scheduledDate.toLocaleString("en-JM", { dateStyle: "medium", timeStyle: "short" })}
           </p>
           <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-neutral-400" />
+            <MapPin className="h-4 w-4 text-ink-faint" />
             {booking.addressLine}, {booking.parish.replace("_", " ")}
           </p>
         </div>
 
-        <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-          <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+        <div className="mt-5 rounded-xl border border-hairline bg-panel-muted p-4">
+          <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">
             <Banknote className="h-3.5 w-3.5" />
             Cost breakdown
           </p>
           <div className="space-y-1.5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-neutral-600">Deposit (20%)</span>
-              <span className="font-medium text-neutral-900">
+              <span className="text-ink-soft">Deposit (20%)</span>
+              <span className="font-medium text-ink">
                 J${Number(booking.depositAmount).toLocaleString()}
                 {booking.depositPaid ? (
                   <span className="ml-2 text-xs font-medium text-emerald-600">Paid</span>
                 ) : (
-                  <span className="ml-2 text-xs font-medium text-neutral-400">Pending</span>
+                  <span className="ml-2 text-xs font-medium text-ink-faint">Pending</span>
                 )}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-neutral-600">Balance (80%)</span>
-              <span className="font-medium text-neutral-900">
+              <span className="text-ink-soft">Balance (80%)</span>
+              <span className="font-medium text-ink">
                 J${Number(booking.finalAmount).toLocaleString()}
                 {booking.finalPaid ? (
                   <span className="ml-2 text-xs font-medium text-emerald-600">Paid</span>
                 ) : (
-                  <span className="ml-2 text-xs font-medium text-neutral-400">Pending</span>
+                  <span className="ml-2 text-xs font-medium text-ink-faint">Pending</span>
                 )}
               </span>
             </div>
           </div>
         </div>
 
-        <p className="mt-4 text-sm text-neutral-700">{booking.description}</p>
+        <p className="mt-4 text-sm text-ink-soft">{booking.description}</p>
 
         {activeDispute ? (
           <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">

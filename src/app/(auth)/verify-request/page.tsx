@@ -7,9 +7,9 @@ export default function VerifyRequestPage() {
         <Link href="/" className="mb-8 block text-lg font-semibold tracking-tight">
           OnDemand
         </Link>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
-          <h1 className="mb-2 text-xl font-semibold text-neutral-900">Check your email</h1>
-          <p className="text-sm text-neutral-500">
+        <div className="rounded-2xl border border-hairline bg-panel p-8 shadow-sm">
+          <h1 className="mb-2 text-xl font-semibold text-ink">Check your email</h1>
+          <p className="text-sm text-ink-faint">
             We sent you a sign-in link. Click it on this device to continue.
           </p>
         </div>

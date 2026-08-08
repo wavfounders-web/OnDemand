@@ -45,7 +45,7 @@ export function TrustSection() {
                 <point.icon className="h-6 w-6" />
               </span>
               <h3 className="mt-5 text-lg font-semibold text-brand-ink">{point.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-500">{point.copy}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-faint">{point.copy}</p>
             </motion.div>
           ))}
         </div>

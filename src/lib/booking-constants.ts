@@ -30,11 +30,37 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   DISPUTED: "Disputed",
 };
 
-export function computeDepositSplit(totalPrice: number): {
+const COMPLETED_STATUSES = new Set<BookingStatus>(["COMPLETED", "FINAL_PAID", "CLOSED"]);
+const PROBLEM_STATUSES = new Set<BookingStatus>(["CANCELLED", "EXPIRED", "DISPUTED"]);
+
+/** Semantic badge color for a booking status: green once paid out, red once cancelled/disputed, blue while active. */
+export function bookingStatusColor(status: BookingStatus): string {
+  if (COMPLETED_STATUSES.has(status)) return "bg-brand-green-100 text-brand-green-600";
+  if (PROBLEM_STATUSES.has(status)) return "bg-red-100 text-red-600";
+  return "bg-brand-blue-100 text-brand-blue-700";
+}
+
+export interface PriceDiscount {
+  type: "PERCENTAGE" | "FIXED";
+  amount: number;
+}
+
+export function computeDepositSplit(
+  totalPrice: number,
+  discount?: PriceDiscount
+): {
   depositAmount: number;
   finalAmount: number;
+  discountApplied: number;
 } {
-  const depositAmount = Math.round(totalPrice * DEPOSIT_PERCENTAGE * 100) / 100;
-  const finalAmount = Math.round((totalPrice - depositAmount) * 100) / 100;
-  return { depositAmount, finalAmount };
+  let discountApplied = 0;
+  if (discount) {
+    const rawDiscount = discount.type === "PERCENTAGE" ? totalPrice * (discount.amount / 100) : discount.amount;
+    discountApplied = Math.round(Math.min(Math.max(rawDiscount, 0), totalPrice) * 100) / 100;
+  }
+
+  const discountedPrice = totalPrice - discountApplied;
+  const depositAmount = Math.round(discountedPrice * DEPOSIT_PERCENTAGE * 100) / 100;
+  const finalAmount = Math.round((discountedPrice - depositAmount) * 100) / 100;
+  return { depositAmount, finalAmount, discountApplied };
 }

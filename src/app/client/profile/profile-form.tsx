@@ -34,7 +34,7 @@ export function ProfileForm({ defaultName, defaultPhone, defaultParish }: Profil
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <div>
-        <label htmlFor="name" className="mb-1 block text-sm font-medium text-neutral-700">
+        <label htmlFor="name" className="mb-1 block text-sm font-medium text-ink-soft">
           Full name
         </label>
         <input
@@ -42,29 +42,29 @@ export function ProfileForm({ defaultName, defaultPhone, defaultParish }: Profil
           name="name"
           defaultValue={defaultName}
           required
-          className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm"
+          className="w-full rounded-lg border border-hairline-strong px-4 py-2.5 text-sm"
         />
       </div>
       <div>
-        <label htmlFor="phone" className="mb-1 block text-sm font-medium text-neutral-700">
+        <label htmlFor="phone" className="mb-1 block text-sm font-medium text-ink-soft">
           Phone
         </label>
         <input
           id="phone"
           name="phone"
           defaultValue={defaultPhone}
-          className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm"
+          className="w-full rounded-lg border border-hairline-strong px-4 py-2.5 text-sm"
         />
       </div>
       <div>
-        <label htmlFor="parish" className="mb-1 block text-sm font-medium text-neutral-700">
+        <label htmlFor="parish" className="mb-1 block text-sm font-medium text-ink-soft">
           Parish
         </label>
         <select
           id="parish"
           name="parish"
           defaultValue={defaultParish}
-          className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm"
+          className="w-full rounded-lg border border-hairline-strong px-4 py-2.5 text-sm"
         >
           {PARISHES.map((parish) => (
             <option key={parish} value={parish}>

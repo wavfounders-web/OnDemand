@@ -2,39 +2,16 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Star, MapPin, Check, Send } from "lucide-react";
+import { Search, Star, MapPin, Check, Send, Sparkles } from "lucide-react";
 import { ImmersiveSection } from "./immersive-section";
 
-const MOCK_PROVIDERS = [
-  {
-    name: "Marcia Reid",
-    trade: "Plumbing",
-    rating: "4.8",
-    price: "4,500",
-    photo: "https://images.unsplash.com/photo-1618298363483-e31a31f1a1e2?q=80&w=200&auto=format&fit=crop",
-  },
-  {
-    name: "Kevin Brown",
-    trade: "Electrical",
-    rating: "4.9",
-    price: "5,000",
-    photo: "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?q=80&w=200&auto=format&fit=crop",
-  },
-  {
-    name: "Orville Thompson",
-    trade: "AC & Refrigeration",
-    rating: "4.9",
-    price: "5,200",
-    photo: "https://images.unsplash.com/photo-1596529257881-85dfcdc8f880?q=80&w=200&auto=format&fit=crop",
-  },
-  {
-    name: "Nadine Williams",
-    trade: "Cleaning",
-    rating: "4.8",
-    price: "3,500",
-    photo: "https://images.unsplash.com/photo-1507152927179-bc4ebfef7103?q=80&w=200&auto=format&fit=crop",
-  },
-];
+const MOCK_MATCHED_PROVIDER = {
+  name: "Marcia Reid",
+  trade: "Plumbing",
+  rating: "4.8",
+  price: "4,500",
+  photo: "https://images.unsplash.com/photo-1618298363483-e31a31f1a1e2?q=80&w=200&auto=format&fit=crop",
+};
 
 export function ProductPreview() {
   return (
@@ -67,40 +44,50 @@ export function ProductPreview() {
             whileInView={{ opacity: 1, y: 0, rotate: -2 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-2xl border border-neutral-200 bg-white p-2 shadow-2xl shadow-brand-blue-900/10"
+            className="rounded-2xl border border-hairline bg-panel p-2 shadow-2xl shadow-brand-blue-900/10"
           >
-            <div className="flex items-center gap-1.5 rounded-t-xl bg-neutral-100 px-4 py-2.5">
+            <div className="flex items-center gap-1.5 rounded-t-xl bg-panel-subtle px-4 py-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              <span className="ml-3 text-xs text-neutral-400">ondemand.app/client/dashboard</span>
+              <span className="ml-3 text-xs text-ink-faint">ondemand.app/client/dashboard</span>
             </div>
-            <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
-              {MOCK_PROVIDERS.map((provider) => (
-                <div key={provider.name} className="rounded-xl border border-neutral-200 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
-                        <Image src={provider.photo} alt={provider.name} fill className="object-cover" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-neutral-900">{provider.name}</p>
-                        <p className="text-xs text-brand-blue-600">{provider.trade}</p>
-                      </div>
-                    </div>
-                    <span className="flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                      {provider.rating}
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-2 text-xs text-neutral-400">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-3 w-3" /> St. Andrew
-                    </span>
-                    <span className="font-semibold text-neutral-900">J${provider.price}</span>
-                  </div>
+            <div className="space-y-3 p-4">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
+                <div className="w-full rounded-full border border-hairline bg-panel-muted py-3 pl-10 pr-4 text-sm text-ink-faint">
+                  My kitchen sink is leaking…
                 </div>
-              ))}
+              </div>
+
+              <div className="flex items-center gap-1.5 rounded-lg bg-brand-green-100 px-3 py-2 text-xs font-medium text-brand-green-700">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                Detected: Plumbing — matching you with the best available pro…
+              </div>
+
+              <div className="rounded-xl border border-hairline p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
+                      <Image src={MOCK_MATCHED_PROVIDER.photo} alt={MOCK_MATCHED_PROVIDER.name} fill className="object-cover" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-ink">{MOCK_MATCHED_PROVIDER.name}</p>
+                      <p className="text-xs text-brand-green-600">{MOCK_MATCHED_PROVIDER.trade} · Matched</p>
+                    </div>
+                  </div>
+                  <span className="flex items-center gap-1 rounded-full bg-panel-subtle px-2 py-0.5 text-[11px] font-medium text-ink-soft">
+                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                    {MOCK_MATCHED_PROVIDER.rating}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-hairline pt-2 text-xs text-ink-faint">
+                  <span className="flex items-center gap-1">
+                    <MapPin className="h-3 w-3" /> St. Andrew
+                  </span>
+                  <span className="font-semibold text-ink">J${MOCK_MATCHED_PROVIDER.price}</span>
+                </div>
+              </div>
             </div>
           </motion.div>
 
@@ -110,9 +97,9 @@ export function ProductPreview() {
             whileInView={{ opacity: 1, y: 0, rotate: 4 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute -bottom-8 -right-4 w-56 rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl shadow-brand-green-600/10 sm:-right-10 sm:w-64"
+            className="absolute -bottom-8 -right-4 w-56 rounded-2xl border border-hairline bg-panel p-4 shadow-2xl shadow-brand-green-600/10 sm:-right-10 sm:w-64"
           >
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">
               Booking status
             </p>
             <div className="space-y-2">
@@ -143,10 +130,10 @@ export function ProductPreview() {
             whileInView={{ opacity: 1, y: 0, rotate: -4 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute -left-4 -top-8 w-48 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl shadow-brand-blue-900/10 sm:-left-10 sm:w-56"
+            className="absolute -left-4 -top-8 w-48 rounded-2xl border border-hairline bg-panel p-3 shadow-2xl shadow-brand-blue-900/10 sm:-left-10 sm:w-56"
           >
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">Chat</p>
-            <div className="rounded-lg bg-neutral-100 px-3 py-1.5 text-xs text-neutral-700">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">Chat</p>
+            <div className="rounded-lg bg-panel-subtle px-3 py-1.5 text-xs text-ink-soft">
               On my way, 15 mins out!
             </div>
             <div className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-brand-blue-600 px-3 py-1.5 text-xs text-white">

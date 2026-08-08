@@ -28,6 +28,22 @@ export const createBookingRequestSchema = z.object({
   parish: parishSchema,
 });
 
+const AVAILABILITY_VALUES = ["NOW", "WITHIN_HOUR", "TODAY", "TOMORROW", "SCHEDULE_LATER"] as const;
+const BUDGET_TIER_VALUES = ["LOWEST", "RECOMMENDED", "PREMIUM", "CUSTOM"] as const;
+
+export const createDispatchRequestSchema = z.object({
+  categoryId: z.string().min(1, "Choose a service category."),
+  description: z.string().trim().min(10, "Add a bit more detail (10+ characters).").max(1000),
+  addressLine: z.string().trim().min(5, "Enter the job address."),
+  parish: parishSchema,
+  availability: z.enum(AVAILABILITY_VALUES),
+  scheduledDate: z.coerce.date().optional(),
+  budgetTier: z.enum(BUDGET_TIER_VALUES),
+  customBudgetAmount: z.coerce.number().positive().optional(),
+  latitude: z.coerce.number().optional(),
+  longitude: z.coerce.number().optional(),
+});
+
 export const submitReviewSchema = z.object({
   bookingId: z.string().min(1),
   rating: z.coerce.number().int().min(1).max(5),

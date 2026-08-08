@@ -24,9 +24,9 @@ export function CookieNotice() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6">
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-hairline bg-panel/95 px-4 py-4 backdrop-blur sm:px-6">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-ink-soft">
           We use only essential cookies to keep you signed in — no tracking or marketing cookies.{" "}
           <Link href="/cookies" className="font-medium text-brand-blue-600 underline">
             Learn more

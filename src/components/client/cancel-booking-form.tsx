@@ -11,7 +11,7 @@ export function CancelBookingForm({ bookingId }: { bookingId: string }) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
   if (state.success) {
-    return <p className="text-sm text-neutral-500">Booking cancelled.</p>;
+    return <p className="text-sm text-ink-faint">Booking cancelled.</p>;
   }
 
   if (!open) {
@@ -28,7 +28,7 @@ export function CancelBookingForm({ bookingId }: { bookingId: string }) {
 
   return (
     <form action={formAction} className="rounded-xl border border-red-200 bg-red-50 p-4">
-      <label htmlFor="reason" className="mb-1 block text-sm font-medium text-neutral-700">
+      <label htmlFor="reason" className="mb-1 block text-sm font-medium text-ink-soft">
         Reason for cancelling
       </label>
       <textarea
@@ -36,7 +36,7 @@ export function CancelBookingForm({ bookingId }: { bookingId: string }) {
         name="reason"
         required
         rows={2}
-        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm"
       />
       {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
       <div className="mt-3 flex gap-2">
@@ -50,7 +50,7 @@ export function CancelBookingForm({ bookingId }: { bookingId: string }) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle"
         >
           Never mind
         </button>

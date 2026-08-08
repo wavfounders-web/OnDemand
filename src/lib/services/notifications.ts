@@ -12,9 +12,17 @@ export interface EmailNotificationParams {
   subject: string;
   html: string;
   text: string;
+  /** Idempotency key (e.g. "booking-accepted:{bookingId}") — if a Notification with this
+   *  key already exists, the send is skipped entirely so a retried caller can't duplicate it. */
+  eventKey?: string;
 }
 
 export async function sendEmailNotification(params: EmailNotificationParams): Promise<void> {
+  if (params.eventKey) {
+    const existing = await prisma.notification.findUnique({ where: { eventKey: params.eventKey } });
+    if (existing) return;
+  }
+
   let sentStatus: "SENT" | "FAILED" = "SENT";
 
   try {
@@ -30,15 +38,22 @@ export async function sendEmailNotification(params: EmailNotificationParams): Pr
     logger.error(`Failed to send email notification (${params.type})`, error);
   }
 
-  await prisma.notification.create({
-    data: {
-      userId: params.userId,
-      type: params.type,
-      channel: "EMAIL",
-      content: params.subject,
-      sentStatus,
-    },
-  });
+  try {
+    await prisma.notification.create({
+      data: {
+        userId: params.userId,
+        type: params.type,
+        channel: "EMAIL",
+        content: params.subject,
+        sentStatus,
+        eventKey: params.eventKey,
+      },
+    });
+  } catch (error: unknown) {
+    // Unique constraint race on eventKey (two concurrent callers) — the email
+    // already went out at most once per caller; just don't double-log it.
+    logger.error(`Failed to record notification row (${params.type})`, error);
+  }
 }
 
 export interface SmsNotificationParams {

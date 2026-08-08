@@ -1,5 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { BookingError } from "@/lib/services/booking";
+import { grantXp } from "@/lib/services/xp";
+import { getPlatformConfig } from "@/lib/services/platform-config";
+import { isRateLimited } from "@/lib/rate-limit";
+
+const REVIEW_MAX_ATTEMPTS = 10;
+const REVIEW_WINDOW_MS = 60 * 60 * 1000;
 
 export interface SubmitReviewInput {
   bookingId: string;
@@ -11,6 +17,9 @@ export interface SubmitReviewInput {
 export async function submitReview(input: SubmitReviewInput) {
   if (input.rating < 1 || input.rating > 5) {
     throw new BookingError("Rating must be between 1 and 5.");
+  }
+  if (isRateLimited(`submit-review:${input.reviewerId}`, REVIEW_MAX_ATTEMPTS, REVIEW_WINDOW_MS)) {
+    throw new BookingError("Too many reviews submitted recently. Please try again later.");
   }
 
   const booking = await prisma.booking.findUnique({
@@ -56,6 +65,14 @@ export async function submitReview(input: SubmitReviewInput) {
     });
 
     return created;
+  });
+
+  const config = await getPlatformConfig();
+  await grantXp({
+    userId: input.reviewerId,
+    amount: config.xpReview,
+    reason: "REVIEW_SUBMITTED",
+    dedupeKey: `review:${input.bookingId}:${input.reviewerId}`,
   });
 
   return review;

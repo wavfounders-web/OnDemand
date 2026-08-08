@@ -8,6 +8,8 @@ import { cancelBookingByClient, BookingError } from "@/lib/services/booking";
 import { submitReview } from "@/lib/services/review";
 import { raiseDispute } from "@/lib/services/dispute";
 import { cancelBookingSchema, submitReviewSchema, raiseDisputeSchema } from "@/lib/validations/booking";
+import { validateUploadedFile, IMAGE_UPLOAD_OPTIONS } from "@/lib/validations/file-upload";
+import { uploadPublicFile, buildStoragePath, STORAGE_BUCKETS } from "@/lib/services/storage";
 
 export interface FormActionState {
   error?: string;
@@ -89,8 +91,31 @@ export async function raiseDisputeAction(
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
+  const photoFiles = formData
+    .getAll("photos")
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+  const photos: string[] = [];
+  for (const file of photoFiles.slice(0, 4)) {
+    const validationError = validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS);
+    if (validationError) return { error: validationError };
+    try {
+      const path = buildStoragePath(clientId, "dispute", file);
+      const url = await uploadPublicFile(STORAGE_BUCKETS.bookingPhotos, path, file);
+      photos.push(url);
+    } catch {
+      return { error: "Could not upload your photos. Please try again." };
+    }
+  }
+
   try {
-    await raiseDispute({ bookingId, raisedById: clientId, reason: parsed.data.reason, description: parsed.data.description });
+    await raiseDispute({
+      bookingId,
+      raisedById: clientId,
+      reason: parsed.data.reason,
+      description: parsed.data.description,
+      photos,
+    });
   } catch (error) {
     if (error instanceof BookingError) return { error: error.message };
     throw error;

@@ -11,6 +11,7 @@ export interface NavItem {
   label: string;
   href: string;
   icon: ReactNode;
+  badge?: number;
 }
 
 interface RoleSwitch {
@@ -27,19 +28,30 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+/** What the user sees, distinct from the internal role value used for gating/logic. */
+const ROLE_DISPLAY_LABEL: Record<AppShellProps["role"], string> = {
+  Client: "Client App",
+  Provider: "Professional App",
+  Admin: "Operations Platform",
+};
+
 export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, children }: AppShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const sidebar = (
     <div className="flex h-full flex-col">
+      <div className="h-1 w-full bg-gradient-to-r from-brand-blue-500 via-brand-blue-400 to-brand-green-500" />
       <div className="px-6 py-6">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+        <Link
+          href="/"
+          className="font-display bg-gradient-to-r from-brand-blue-600 to-brand-green-600 bg-clip-text text-lg font-semibold tracking-tight text-transparent"
+        >
           OnDemand
         </Link>
-        <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-blue-50 px-3 py-1 text-xs font-semibold text-brand-blue-700">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-blue-600" />
-          Viewing as {role}
+        <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-green-100 px-3 py-1 text-xs font-semibold text-brand-green-600">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-green-600" />
+          {ROLE_DISPLAY_LABEL[role]}
         </span>
       </div>
 
@@ -53,22 +65,27 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                 isActive
-                  ? "bg-brand-blue-50 text-brand-blue-700"
-                  : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                  ? "bg-brand-green-100 text-brand-green-600"
+                  : "text-ink-soft hover:bg-brand-blue-50 hover:text-ink"
               }`}
             >
               {item.icon}
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {item.badge ? (
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-semibold text-white">
+                  {item.badge}
+                </span>
+              ) : null}
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t border-neutral-200 px-3 py-4">
+      <div className="border-t border-hairline/70 px-3 py-4">
         {roleSwitch ? (
           <Link
             href={roleSwitch.href}
-            className="mb-2 flex items-center gap-3 rounded-lg border border-brand-blue-100 bg-brand-blue-50 px-3 py-2.5 text-sm font-medium text-brand-blue-700 transition hover:border-brand-blue-200 hover:bg-brand-blue-100"
+            className="mb-2 flex items-center gap-3 rounded-lg border border-brand-blue-100 bg-brand-blue-50 px-3 py-2.5 text-sm font-medium text-brand-blue-700 transition hover:border-brand-blue-400 hover:bg-brand-blue-100"
           >
             <ArrowLeftRight className="h-4 w-4" />
             {roleSwitch.label}
@@ -76,7 +93,7 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
         ) : null}
         <div className="flex items-center gap-2.5 px-3 py-1">
           <Avatar src={userPhotoUrl} name={userName} size={28} />
-          <p className="truncate text-xs text-neutral-500">{userName}</p>
+          <p className="truncate text-xs text-ink-faint">{userName}</p>
         </div>
         <SignOutButton />
       </div>
@@ -85,7 +102,7 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
 
   return (
     <div className="flex min-h-screen flex-1">
-      <aside className="hidden w-64 shrink-0 border-r border-neutral-200 bg-white md:block">
+      <aside className="hidden w-64 shrink-0 border-r border-hairline/70 bg-panel/85 backdrop-blur-xl md:block">
         {sidebar}
       </aside>
 
@@ -96,11 +113,11 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
             onClick={() => setMobileOpen(false)}
             aria-hidden
           />
-          <aside className="absolute inset-y-0 left-0 w-64 bg-white shadow-xl">
+          <aside className="absolute inset-y-0 left-0 w-64 bg-panel/95 shadow-xl backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-3 rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+              className="absolute right-3 top-3 rounded-lg p-1.5 text-ink-faint hover:bg-panel-subtle hover:text-ink-soft"
               aria-label="Close menu"
             >
               <X className="h-4 w-4" />
@@ -111,18 +128,23 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 md:hidden">
-          <span className="text-lg font-semibold tracking-tight">OnDemand</span>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-lg p-2 text-neutral-600 hover:bg-neutral-100"
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+        <header className="flex flex-col border-b border-hairline/70 bg-panel/85 backdrop-blur-xl md:hidden">
+          <div className="h-1 w-full bg-gradient-to-r from-brand-blue-500 via-brand-blue-400 to-brand-green-500" />
+          <div className="flex items-center justify-between px-4 py-3">
+            <span className="font-display bg-gradient-to-r from-brand-blue-600 to-brand-green-600 bg-clip-text text-lg font-semibold tracking-tight text-transparent">
+              OnDemand
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="rounded-lg p-2 text-ink-soft hover:bg-panel-subtle"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
         </header>
-        <main className="flex-1 bg-neutral-50 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

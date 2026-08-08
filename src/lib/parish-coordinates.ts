@@ -14,3 +14,37 @@ export const PARISH_COORDINATES: Record<string, [number, number]> = {
   PORTLAND: [18.1798, -76.4589],
   ST_THOMAS: [17.8887, -76.3467],
 };
+
+function haversineDistanceKm(a: [number, number], b: [number, number]): number {
+  const EARTH_RADIUS_KM = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const [lat1, lon1] = a;
+  const [lat2, lon2] = b;
+
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const sinDLat = Math.sin(dLat / 2);
+  const sinDLon = Math.sin(dLon / 2);
+  const h = sinDLat * sinDLat + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * sinDLon * sinDLon;
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Coarse "which parish is this GPS point closest to" using real distance to each
+ * parish's center coordinate — not a geocoding API (we don't have one), so this
+ * is approximate near parish borders, but it's a real calculation, not a guess.
+ */
+export function nearestParish(latitude: number, longitude: number): string {
+  let closest = "KINGSTON";
+  let closestDistance = Infinity;
+
+  for (const [parish, coordinates] of Object.entries(PARISH_COORDINATES)) {
+    const distance = haversineDistanceKm([latitude, longitude], coordinates);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closest = parish;
+    }
+  }
+
+  return closest;
+}

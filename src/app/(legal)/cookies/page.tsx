@@ -14,11 +14,11 @@ export default function CookiePolicyPage() {
       <h1 className="font-display mt-2 text-3xl font-medium tracking-tight text-brand-ink">
         The cookies OnDemand uses
       </h1>
-      <p className="mt-2 text-sm text-neutral-400">Last updated: August 2026</p>
+      <p className="mt-2 text-sm text-ink-faint">Last updated: August 2026</p>
 
       <LegalDraftNotice />
 
-      <div className="space-y-8 text-sm leading-relaxed text-neutral-700">
+      <div className="space-y-8 text-sm leading-relaxed text-ink-soft">
         <section>
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">Essential cookies only</h2>
           <p>
@@ -26,16 +26,16 @@ export default function CookiePolicyPage() {
             required for the site to function. We do not use advertising, marketing, or
             third-party analytics cookies.
           </p>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-neutral-200">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-hairline">
             <table className="w-full text-left text-sm">
-              <thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+              <thead className="bg-panel-muted text-xs uppercase tracking-wide text-ink-faint">
                 <tr>
                   <th className="px-4 py-2">Cookie</th>
                   <th className="px-4 py-2">Purpose</th>
                   <th className="px-4 py-2">Expires</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-hairline">
                 <tr>
                   <td className="px-4 py-2 font-mono text-xs">authjs.session-token</td>
                   <td className="px-4 py-2">Keeps you signed in</td>

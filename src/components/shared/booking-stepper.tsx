@@ -3,8 +3,8 @@ import { BOOKING_STEPPER_STATUSES, BOOKING_STATUS_LABELS } from "@/lib/booking-c
 import type { BookingStatus } from "@/generated/prisma/enums";
 
 const EXCEPTION_LABELS: Partial<Record<BookingStatus, { label: string; tone: string }>> = {
-  CANCELLED: { label: "Cancelled", tone: "bg-neutral-200 text-neutral-700" },
-  EXPIRED: { label: "Expired", tone: "bg-neutral-200 text-neutral-700" },
+  CANCELLED: { label: "Cancelled", tone: "bg-panel-subtle text-ink-soft" },
+  EXPIRED: { label: "Expired", tone: "bg-panel-subtle text-ink-soft" },
   DISPUTED: { label: "Disputed", tone: "bg-red-100 text-red-700" },
 };
 
@@ -34,7 +34,7 @@ export function BookingStepper({ status }: { status: BookingStatus }) {
                 ? "bg-emerald-100 text-emerald-700"
                 : isCurrent
                 ? "bg-brand-blue-100 text-brand-blue-700"
-                : "bg-neutral-100 text-neutral-400"
+                : "bg-panel-subtle text-ink-faint"
             }`}
           >
             {isDone ? <Check className="h-3 w-3" /> : null}

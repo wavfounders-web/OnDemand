@@ -18,7 +18,7 @@ export function MagicLinkForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <label htmlFor="email" className="text-sm font-medium text-neutral-700">
+      <label htmlFor="email" className="text-sm font-medium text-ink-soft">
         Email address
       </label>
       <input
@@ -27,7 +27,7 @@ export function MagicLinkForm() {
         type="email"
         required
         placeholder="you@example.com"
-        className="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:border-brand-blue-600 focus:outline-none focus:ring-1 focus:ring-brand-blue-600"
+        className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm focus:border-brand-blue-600 focus:outline-none focus:ring-1 focus:ring-brand-blue-600"
       />
       {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
       <button

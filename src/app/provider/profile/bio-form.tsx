@@ -10,7 +10,7 @@ export function BioForm({ defaultBio }: { defaultBio: string }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <label htmlFor="bio" className="text-sm font-medium text-neutral-700">
+      <label htmlFor="bio" className="text-sm font-medium text-ink-soft">
         Bio
       </label>
       <textarea
@@ -19,7 +19,7 @@ export function BioForm({ defaultBio }: { defaultBio: string }) {
         rows={3}
         defaultValue={defaultBio}
         placeholder="Tell clients about your experience…"
-        className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm"
+        className="w-full rounded-lg border border-hairline-strong px-4 py-2.5 text-sm"
       />
       {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-emerald-600">Saved.</p> : null}

@@ -14,13 +14,13 @@ export function ResolveDisputeForm({ disputeId }: { disputeId: string }) {
   }
 
   return (
-    <form action={formAction} className="mt-3 space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+    <form action={formAction} className="mt-3 space-y-2 rounded-xl border border-hairline bg-panel-muted p-3">
       <div className="flex gap-2">
-        <select name="resolution" required className="rounded-lg border border-neutral-300 px-3 py-2 text-sm">
+        <select name="resolution" required className="rounded-lg border border-hairline-strong px-3 py-2 text-sm">
           <option value="RESOLVED">Resolved in client&apos;s favor</option>
           <option value="REJECTED">Dispute rejected</option>
         </select>
-        <select name="restoreBookingStatus" required className="rounded-lg border border-neutral-300 px-3 py-2 text-sm">
+        <select name="restoreBookingStatus" required className="rounded-lg border border-hairline-strong px-3 py-2 text-sm">
           <option value="CLOSED">Set booking: Closed</option>
           <option value="COMPLETED">Set booking: Completed</option>
           <option value="CANCELLED">Set booking: Cancelled</option>
@@ -31,7 +31,7 @@ export function ResolveDisputeForm({ disputeId }: { disputeId: string }) {
         required
         rows={2}
         placeholder="Resolution notes"
-        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+        className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm"
       />
       {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
       <button

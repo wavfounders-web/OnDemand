@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #fbfaf7;
   --foreground: #10241f;
@@ -17,9 +19,35 @@
   --color-brand-green-400: #34d399;
   --color-brand-green-500: #10b981;
   --color-brand-green-600: #059669;
+  --color-brand-green-700: #047857;
 
   --color-brand-cream: #fbfaf7;
   --color-brand-ink: #10241f;
+
+  /* Semantic surface/text/border tokens — every component reads these instead of
+     hardcoded neutral-* shades, so light/dark is a value swap, not a markup change. */
+  --color-panel: #ffffff;
+  --color-panel-muted: #fafaf9;
+  --color-panel-subtle: #f5f5f4;
+  --color-ink: #171717;
+  --color-ink-soft: #525252;
+  --color-ink-faint: #737373;
+  --color-hairline: #e5e5e5;
+  --color-hairline-strong: #d4d4d4;
+}
+
+.dark {
+  --background: #0d1a16;
+  --foreground: #f3f5f3;
+
+  --color-panel: #16241f;
+  --color-panel-muted: #10201b;
+  --color-panel-subtle: #1c2e27;
+  --color-ink: #f3f5f3;
+  --color-ink-soft: #b7c2bc;
+  --color-ink-faint: #8b988f;
+  --color-hairline: #24352d;
+  --color-hairline-strong: #33473c;
 }
 
 @theme inline {
@@ -39,8 +67,18 @@
   --color-brand-green-400: var(--color-brand-green-400);
   --color-brand-green-500: var(--color-brand-green-500);
   --color-brand-green-600: var(--color-brand-green-600);
+  --color-brand-green-700: var(--color-brand-green-700);
   --color-brand-cream: var(--color-brand-cream);
   --color-brand-ink: var(--color-brand-ink);
+
+  --color-panel: var(--color-panel);
+  --color-panel-muted: var(--color-panel-muted);
+  --color-panel-subtle: var(--color-panel-subtle);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-ink-faint: var(--color-ink-faint);
+  --color-hairline: var(--color-hairline);
+  --color-hairline-strong: var(--color-hairline-strong);
 }
 
 body {
@@ -51,6 +89,50 @@ body {
 
 .font-display {
   font-family: var(--font-display), ui-serif, Georgia, serif;
+}
+
+/* Fixed decorative backdrop for every page: a soft-focus photo (rendered as a
+   next/image child in layout.tsx) topped by this translucent brand-color wash +
+   faint dot grid, so content never sits on a flat, un-tinted photo. The
+   background-color here is only a fallback shown before the photo loads. */
+.bg-app-artifact {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--color-brand-cream);
+}
+
+/* Translucent scrim + light gradient-wash + dot-grid layer painted over the photo.
+   The uniform scrim (first layer) guarantees a contrast floor for page text that
+   sits directly on the backdrop (not every screen wraps text in a card), while
+   staying translucent enough that the photo underneath still reads as a photo. */
+.bg-app-artifact-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(251, 250, 247, 0.1), rgba(251, 250, 247, 0.1)),
+    radial-gradient(ellipse 900px 600px at 6% -8%, rgba(37, 99, 235, 0.08), transparent 60%),
+    radial-gradient(ellipse 900px 700px at 108% 8%, rgba(16, 185, 129, 0.09), transparent 55%),
+    radial-gradient(ellipse 800px 600px at -6% 100%, rgba(16, 185, 129, 0.07), transparent 55%),
+    radial-gradient(ellipse 700px 550px at 104% 108%, rgba(37, 99, 235, 0.07), transparent 55%),
+    radial-gradient(rgba(16, 36, 31, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+
+.dark .bg-app-artifact-overlay {
+  background-image:
+    linear-gradient(rgba(13, 26, 22, 0.1), rgba(13, 26, 22, 0.1)),
+    radial-gradient(ellipse 900px 600px at 6% -8%, rgba(79, 134, 255, 0.1), transparent 60%),
+    radial-gradient(ellipse 900px 700px at 108% 8%, rgba(52, 211, 153, 0.11), transparent 55%),
+    radial-gradient(ellipse 800px 600px at -6% 100%, rgba(52, 211, 153, 0.09), transparent 55%),
+    radial-gradient(ellipse 700px 550px at 104% 108%, rgba(79, 134, 255, 0.09), transparent 55%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, auto, auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
 }
 
 /* Subtle grain overlay for the hero — adds texture without a heavier image asset */

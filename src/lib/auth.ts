@@ -1,10 +1,16 @@
+import "@/lib/env";
 import NextAuth from "next-auth";
 import Resend from "next-auth/providers/resend";
 import Credentials from "next-auth/providers/credentials";
+import { cookies } from "next/headers";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/lib/auth.config";
 import { DEMO_ACCOUNTS } from "@/lib/demo-accounts";
+import { grantXp } from "@/lib/services/xp";
+import { getPlatformConfig } from "@/lib/services/platform-config";
+import { generateUniqueReferralCode, captureReferralSignup } from "@/lib/services/referral";
+import { REFERRAL_COOKIE_NAME } from "@/lib/referral-cookie";
 
 /**
  * Hard-gated on Vercel's own VERCEL_ENV in addition to the DEMO_MODE flag --
@@ -67,6 +73,26 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
       }
 
       return token;
+    },
+  },
+  events: {
+    async createUser({ user }) {
+      if (!user.id) return;
+
+      const referralCode = await generateUniqueReferralCode(user.name ?? "User");
+      await prisma.user.update({ where: { id: user.id }, data: { referralCode } });
+
+      const cookieStore = await cookies();
+      const referredByCode = cookieStore.get(REFERRAL_COOKIE_NAME)?.value;
+      await captureReferralSignup(user.id, referredByCode);
+
+      const config = await getPlatformConfig();
+      await grantXp({
+        userId: user.id,
+        amount: config.xpAccountCreation,
+        reason: "ACCOUNT_CREATED",
+        dedupeKey: `account-created:${user.id}`,
+      });
     },
   },
 });

@@ -77,10 +77,10 @@ export function BookingChat({ bookingId, currentUserId }: { bookingId: string; c
   }
 
   return (
-    <div className="flex h-96 flex-col rounded-2xl border border-neutral-200 bg-white">
+    <div className="flex h-96 flex-col rounded-2xl border border-hairline bg-panel">
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 ? (
-          <p className="text-center text-sm text-neutral-400">No messages yet. Say hello!</p>
+          <p className="text-center text-sm text-ink-faint">No messages yet. Say hello!</p>
         ) : (
           messages.map((message) => {
             const isMine = message.senderId === currentUserId;
@@ -88,7 +88,7 @@ export function BookingChat({ bookingId, currentUserId }: { bookingId: string; c
               <div key={message.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
-                    isMine ? "bg-brand-blue-600 text-white" : "bg-neutral-100 text-neutral-800"
+                    isMine ? "bg-brand-green-600 text-white" : "bg-panel-subtle text-ink"
                   }`}
                 >
                   {!isMine ? <p className="mb-0.5 text-xs font-medium opacity-70">{message.senderName}</p> : null}
@@ -100,12 +100,12 @@ export function BookingChat({ bookingId, currentUserId }: { bookingId: string; c
         )}
         <div ref={listEndRef} />
       </div>
-      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-neutral-200 p-3">
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-hairline p-3">
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Type a message…"
-          className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-brand-blue-600 focus:outline-none"
+          className="flex-1 rounded-lg border border-hairline-strong px-3 py-2 text-sm focus:border-brand-green-600 focus:outline-none"
         />
         <button
           type="submit"

@@ -14,7 +14,7 @@ export function VerificationDecisionForm({ providerId }: { providerId: string })
   const [rejectState, rejectFormAction, rejectPending] = useActionState(rejectAction, initialState);
 
   if (approveState.success) return <p className="text-sm text-emerald-600">Approved.</p>;
-  if (rejectState.success) return <p className="text-sm text-neutral-500">Rejected.</p>;
+  if (rejectState.success) return <p className="text-sm text-ink-faint">Rejected.</p>;
 
   return (
     <div className="space-y-2">
@@ -31,7 +31,7 @@ export function VerificationDecisionForm({ providerId }: { providerId: string })
         <button
           type="button"
           onClick={() => setNotesOpen((value) => !value)}
-          className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100"
+          className="rounded-lg border border-hairline-strong px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle"
         >
           Reject…
         </button>
@@ -46,7 +46,7 @@ export function VerificationDecisionForm({ providerId }: { providerId: string })
             required
             rows={2}
             placeholder="Reason for rejection (shared with the provider)"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm"
           />
           {rejectState.error ? <p className="mt-1 text-sm text-red-600">{rejectState.error}</p> : null}
           <button

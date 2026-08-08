@@ -1,11 +1,15 @@
 import { notFound, redirect } from "next/navigation";
-import { MapPin, Calendar, Banknote } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Calendar, Banknote, Receipt } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { confirmCheckoutSession } from "@/lib/services/checkout";
 import { expireStaleRequests } from "@/lib/services/booking";
+import { expireStaleDispatches } from "@/lib/services/dispatch";
 import { BookingStepper } from "@/components/shared/booking-stepper";
 import { BookingChat } from "@/components/shared/booking-chat";
+import { BookingLocationMap } from "@/components/client/booking-location-map-loader";
+import { BeforeAfterSlider } from "@/components/shared/before-after-slider";
 import { CancelBookingForm } from "@/components/client/cancel-booking-form";
 import { LeaveReviewForm } from "@/components/client/leave-review-form";
 import { RaiseDisputeForm } from "@/components/client/raise-dispute-form";
@@ -26,7 +30,7 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
   const session = await auth();
   if (!session?.user?.isClient) redirect("/login");
 
-  await expireStaleRequests();
+  await Promise.all([expireStaleRequests(), expireStaleDispatches()]);
   if (sessionId) {
     await confirmCheckoutSession(sessionId, session.user.id);
   }
@@ -50,66 +54,90 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-hairline bg-panel p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-neutral-900">{booking.category.name}</h1>
-            <p className="text-sm text-neutral-500">with {booking.provider.user.name}</p>
+            <h1 className="text-xl font-semibold text-ink">{booking.category.name}</h1>
+            <p className="text-sm text-ink-faint">with {booking.provider.user.name}</p>
           </div>
           <BookingStepper status={booking.status} />
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-3 text-sm text-neutral-600 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 text-sm text-ink-soft sm:grid-cols-2">
           <p className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-neutral-400" />
+            <Calendar className="h-4 w-4 text-ink-faint" />
             {booking.scheduledDate.toLocaleString("en-JM", { dateStyle: "medium", timeStyle: "short" })}
           </p>
           <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-neutral-400" />
+            <MapPin className="h-4 w-4 text-ink-faint" />
             {booking.addressLine}, {booking.parish.replace("_", " ")}
           </p>
         </div>
 
-        <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-          <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+        <div className="mt-5">
+          <BookingLocationMap
+            jobLatitude={booking.latitude}
+            jobLongitude={booking.longitude}
+            jobParish={booking.parish}
+            providerName={booking.provider.user.name ?? "Your pro"}
+            providerParish={booking.provider.user.parish}
+          />
+        </div>
+
+        <div className="mt-5 rounded-xl border border-hairline bg-panel-muted p-4">
+          <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">
             <Banknote className="h-3.5 w-3.5" />
             Cost breakdown
           </p>
           <div className="space-y-1.5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-neutral-600">Deposit (20%, due on acceptance)</span>
-              <span className="font-medium text-neutral-900">
+              <span className="text-ink-soft">Deposit (20%, due on acceptance)</span>
+              <span className="font-medium text-ink">
                 J${Number(booking.depositAmount).toLocaleString()}
                 {booking.depositPaid ? (
                   <span className="ml-2 text-xs font-medium text-emerald-600">Paid</span>
                 ) : (
-                  <span className="ml-2 text-xs font-medium text-neutral-400">Pending</span>
+                  <span className="ml-2 text-xs font-medium text-ink-faint">Pending</span>
                 )}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-neutral-600">Balance (80%, due on completion)</span>
-              <span className="font-medium text-neutral-900">
+              <span className="text-ink-soft">Balance (80%, due on completion)</span>
+              <span className="font-medium text-ink">
                 J${Number(booking.finalAmount).toLocaleString()}
                 {booking.finalPaid ? (
                   <span className="ml-2 text-xs font-medium text-emerald-600">Paid</span>
                 ) : (
-                  <span className="ml-2 text-xs font-medium text-neutral-400">Pending</span>
+                  <span className="ml-2 text-xs font-medium text-ink-faint">Pending</span>
                 )}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-neutral-200 pt-1.5 font-semibold text-neutral-900">
+            <div className="flex items-center justify-between border-t border-hairline pt-1.5 font-semibold text-ink">
               <span>Total</span>
               <span>
                 J${(Number(booking.depositAmount) + Number(booking.finalAmount)).toLocaleString()}
               </span>
             </div>
           </div>
+          {booking.depositPaid || booking.finalPaid ? (
+            <Link
+              href={`/client/bookings/${booking.id}/receipt`}
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-green-600 hover:text-brand-green-700"
+            >
+              <Receipt className="h-3.5 w-3.5" />
+              View receipt
+            </Link>
+          ) : null}
         </div>
 
-        <p className="mt-4 text-sm text-neutral-700">{booking.description}</p>
+        <p className="mt-4 text-sm text-ink-soft">{booking.description}</p>
 
-        {booking.photos.length > 0 ? (
+        {booking.photos.length > 0 && booking.afterPhotos.length > 0 ? (
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">Job photos</p>
+            <BeforeAfterSlider beforeUrl={booking.photos[0]} afterUrl={booking.afterPhotos[0]} />
+          </div>
+        ) : booking.photos.length > 0 ? (
           <div className="mt-4 flex flex-wrap gap-2">
             {booking.photos.map((url) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -123,7 +151,7 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
             <form action={payDeposit}>
               <button
                 type="submit"
-                className="rounded-lg bg-brand-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-700"
+                className="rounded-lg bg-brand-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700"
               >
                 Pay 20% deposit — J${Number(booking.depositAmount).toLocaleString()}
               </button>
@@ -134,7 +162,7 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
             <form action={payFinal}>
               <button
                 type="submit"
-                className="rounded-lg bg-brand-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-700"
+                className="rounded-lg bg-brand-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700"
               >
                 Pay final balance — J${Number(booking.finalAmount).toLocaleString()}
               </button>

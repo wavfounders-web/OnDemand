@@ -12,7 +12,7 @@ export function CategoryToggle({ categoryId, active }: { categoryId: string; act
       disabled={isPending}
       onClick={() => startTransition(() => toggleCategoryAction(categoryId, !active))}
       className={`rounded-lg px-3 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
-        active ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : "bg-neutral-200 text-neutral-600 hover:bg-neutral-300"
+        active ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : "bg-panel-subtle text-ink-soft hover:bg-hairline-strong"
       }`}
     >
       {active ? "Active" : "Inactive"}

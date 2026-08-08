@@ -7,13 +7,13 @@ import { ImmersiveSection } from "./immersive-section";
 const STEPS = [
   {
     icon: Search,
-    title: "Find your pro",
-    copy: "Browse verified providers by trade and parish, compare ratings, and see upfront pricing before you book.",
+    title: "Describe the job",
+    copy: "Tell us what you need in your own words — we match you with the best available verified pro automatically.",
   },
   {
     icon: HandCoins,
     title: "Book with a small deposit",
-    copy: "Send a request, and once accepted, secure it with a 20% deposit — the rest is due only when the job's done.",
+    copy: "Once your matched pro accepts, secure it with a 20% deposit — the rest is due only when the job's done.",
   },
   {
     icon: CheckCircle2,
@@ -63,7 +63,7 @@ export function HowItWorks() {
                 <step.icon className="h-5 w-5" />
               </span>
               <h3 className="mt-5 text-lg font-semibold text-brand-ink">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-500">{step.copy}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-faint">{step.copy}</p>
             </motion.div>
           ))}
         </div>

@@ -8,7 +8,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={() => signOut({ redirectTo: "/" })}
-      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900"
+      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-faint transition hover:bg-panel-subtle hover:text-ink"
     >
       <LogOut className="h-4 w-4" />
       Sign out

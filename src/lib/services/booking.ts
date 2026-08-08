@@ -3,6 +3,10 @@ import { stripe } from "@/lib/stripe";
 import { sendEmailNotification, sendSmsNotificationStub } from "@/lib/services/notifications";
 import { computeDepositSplit, REQUEST_EXPIRY_HOURS, STRIKE_LIMIT } from "@/lib/booking-constants";
 import { logger } from "@/lib/logger";
+import { statusesThatCanReach } from "@/lib/services/booking-transitions";
+import { grantXp } from "@/lib/services/xp";
+import { getPlatformConfig } from "@/lib/services/platform-config";
+import { qualifyReferralOnFirstCompletion } from "@/lib/services/referral";
 import type { Parish } from "@/generated/prisma/enums";
 
 export class BookingError extends Error {}
@@ -80,17 +84,27 @@ export async function acceptBookingRequest(bookingId: string, providerId: string
   if (!booking || booking.providerId !== providerId) {
     throw new BookingError("Booking not found.");
   }
-  if (booking.status !== "REQUESTED") {
-    throw new BookingError("This request can no longer be accepted.");
-  }
   if (booking.expiresAt && booking.expiresAt < new Date()) {
-    await prisma.booking.update({ where: { id: bookingId }, data: { status: "EXPIRED" } });
+    await prisma.booking.updateMany({ where: { id: bookingId, status: "REQUESTED" }, data: { status: "EXPIRED" } });
     throw new BookingError("This request has expired.");
   }
 
-  const updated = await prisma.booking.update({
-    where: { id: bookingId },
-    data: { status: "ACCEPTED", acceptedAt: new Date(), expiresAt: null },
+  // The updateMany's WHERE guard is the actual arbiter of "who wins" when two
+  // acceptances race — a matched count of 0 means someone else (another accept,
+  // a decline-cascade, or the lazy expiry sweep) already moved this booking on.
+  const updated = await prisma.$transaction(async (tx) => {
+    const acceptResult = await tx.booking.updateMany({
+      where: { id: bookingId, status: { in: statusesThatCanReach("ACCEPTED") } },
+      data: { status: "ACCEPTED", acceptedAt: new Date(), expiresAt: null },
+    });
+    if (acceptResult.count === 0) {
+      throw new BookingError("This request can no longer be accepted.");
+    }
+    await tx.dispatchAttempt.updateMany({
+      where: { bookingId, providerId, status: "PENDING" },
+      data: { status: "ACCEPTED", respondedAt: new Date() },
+    });
+    return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
   });
 
   await sendEmailNotification({
@@ -100,32 +114,7 @@ export async function acceptBookingRequest(bookingId: string, providerId: string
     subject: `Your ${booking.category.name} request was accepted`,
     html: `<p>Pay your 20% deposit to confirm the booking.</p>`,
     text: "Pay your 20% deposit to confirm the booking.",
-  });
-
-  return updated;
-}
-
-export async function declineBookingRequest(bookingId: string, providerId: string) {
-  const booking = await prisma.booking.findUnique({ where: { id: bookingId }, include: { client: true, category: true } });
-  if (!booking || booking.providerId !== providerId) {
-    throw new BookingError("Booking not found.");
-  }
-  if (booking.status !== "REQUESTED") {
-    throw new BookingError("This request can no longer be declined.");
-  }
-
-  const updated = await prisma.booking.update({
-    where: { id: bookingId },
-    data: { status: "CANCELLED", cancelledBy: "PROVIDER", cancelledAt: new Date(), cancelReason: "Declined by provider" },
-  });
-
-  await sendEmailNotification({
-    userId: booking.clientId,
-    email: booking.client.email,
-    type: "BOOKING_DECLINED",
-    subject: `Your ${booking.category.name} request was declined`,
-    html: `<p>The provider is unable to take this job. Browse other providers to try again.</p>`,
-    text: "The provider is unable to take this job. Browse other providers to try again.",
+    eventKey: `booking-accepted:${bookingId}`,
   });
 
   return updated;
@@ -136,13 +125,17 @@ export async function markDepositPaidAndConfirm(bookingId: string, transactionRe
   if (!booking) throw new BookingError("Booking not found.");
 
   const updated = await prisma.$transaction(async (tx) => {
+    const confirmResult = await tx.booking.updateMany({
+      where: { id: bookingId, status: { in: statusesThatCanReach("CONFIRMED") } },
+      data: { status: "CONFIRMED", depositPaid: true },
+    });
+    if (confirmResult.count === 0) {
+      throw new BookingError("This booking is no longer awaiting a deposit.");
+    }
     await tx.payment.create({
       data: { bookingId, amount: booking.depositAmount, type: "DEPOSIT", status: "SUCCEEDED", transactionRef },
     });
-    return tx.booking.update({
-      where: { id: bookingId },
-      data: { status: "CONFIRMED", depositPaid: true },
-    });
+    return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
   });
 
   await sendEmailNotification({
@@ -162,13 +155,17 @@ export async function markFinalPaidAndClose(bookingId: string, transactionRef: s
   if (!booking) throw new BookingError("Booking not found.");
 
   const updated = await prisma.$transaction(async (tx) => {
+    const closeResult = await tx.booking.updateMany({
+      where: { id: bookingId, status: { in: statusesThatCanReach("CLOSED") } },
+      data: { status: "CLOSED", finalPaid: true, closedAt: new Date() },
+    });
+    if (closeResult.count === 0) {
+      throw new BookingError("This booking is no longer awaiting a final payment.");
+    }
     await tx.payment.create({
       data: { bookingId, amount: booking.finalAmount, type: "FINAL", status: "SUCCEEDED", transactionRef },
     });
-    return tx.booking.update({
-      where: { id: bookingId },
-      data: { status: "CLOSED", finalPaid: true, closedAt: new Date() },
-    });
+    return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
   });
 
   await sendEmailNotification({
@@ -183,30 +180,46 @@ export async function markFinalPaidAndClose(bookingId: string, transactionRef: s
   return updated;
 }
 
-const PROVIDER_STATUS_TRANSITIONS: Record<string, string[]> = {
-  CONFIRMED: ["ON_THE_WAY"],
-  ON_THE_WAY: ["IN_PROGRESS"],
-  IN_PROGRESS: ["COMPLETED"],
-};
-
-export async function updateJobStatus(bookingId: string, providerId: string, nextStatus: "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED") {
+export async function updateJobStatus(
+  bookingId: string,
+  providerId: string,
+  nextStatus: "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED",
+  afterPhotos?: string[]
+) {
   const booking = await prisma.booking.findUnique({ where: { id: bookingId }, include: { client: true, category: true } });
   if (!booking || booking.providerId !== providerId) {
     throw new BookingError("Booking not found.");
   }
 
-  const allowedNext = PROVIDER_STATUS_TRANSITIONS[booking.status] ?? [];
-  if (!allowedNext.includes(nextStatus)) {
-    throw new BookingError(`Cannot move a ${booking.status} job to ${nextStatus}.`);
-  }
-
-  const updated = await prisma.booking.update({
-    where: { id: bookingId },
+  const jobStatusResult = await prisma.booking.updateMany({
+    where: { id: bookingId, status: { in: statusesThatCanReach(nextStatus) } },
     data: {
       status: nextStatus,
       completedAt: nextStatus === "COMPLETED" ? new Date() : undefined,
+      afterPhotos: afterPhotos && afterPhotos.length > 0 ? afterPhotos : undefined,
     },
   });
+  if (jobStatusResult.count === 0) {
+    throw new BookingError(`Cannot move a ${booking.status} job to ${nextStatus}.`);
+  }
+  const updated = await prisma.booking.findUniqueOrThrow({ where: { id: bookingId } });
+
+  if (nextStatus === "COMPLETED") {
+    const config = await getPlatformConfig();
+    const completedCount = await prisma.booking.count({
+      where: { clientId: booking.clientId, status: { in: ["COMPLETED", "FINAL_PAID", "CLOSED"] } },
+    });
+    const isFirstCompletedBooking = completedCount <= 1;
+    await grantXp({
+      userId: booking.clientId,
+      amount: isFirstCompletedBooking ? config.xpFirstBooking : config.xpCompletedBooking,
+      reason: isFirstCompletedBooking ? "FIRST_BOOKING_COMPLETED" : "BOOKING_COMPLETED",
+      dedupeKey: `booking-completed:${bookingId}`,
+    });
+    if (isFirstCompletedBooking) {
+      await qualifyReferralOnFirstCompletion(booking.clientId);
+    }
+  }
 
   await sendSmsNotificationStub({
     userId: booking.clientId,
@@ -239,18 +252,23 @@ export async function cancelBookingByClient(bookingId: string, clientId: string,
   if (!booking || booking.clientId !== clientId) {
     throw new BookingError("Booking not found.");
   }
-  if (["COMPLETED", "CLOSED", "CANCELLED", "EXPIRED"].includes(booking.status)) {
+
+  const cancelResult = await prisma.booking.updateMany({
+    where: { id: bookingId, status: { in: statusesThatCanReach("CANCELLED") } },
+    data: { status: "CANCELLED", cancelledBy: "CLIENT", cancelledAt: new Date(), cancelReason: reason },
+  });
+  if (cancelResult.count === 0) {
     throw new BookingError("This booking can no longer be cancelled.");
   }
 
+  // Refund only after the cancellation write itself has won — avoids refunding
+  // a deposit for a booking that actually progressed (e.g. to COMPLETED)
+  // concurrently and lost this race.
   if (booking.depositPaid) {
     await refundDeposit(bookingId);
   }
 
-  return prisma.booking.update({
-    where: { id: bookingId },
-    data: { status: "CANCELLED", cancelledBy: "CLIENT", cancelledAt: new Date(), cancelReason: reason },
-  });
+  return prisma.booking.findUniqueOrThrow({ where: { id: bookingId } });
 }
 
 export async function cancelBookingByProvider(bookingId: string, providerId: string, reason: string) {
@@ -258,19 +276,15 @@ export async function cancelBookingByProvider(bookingId: string, providerId: str
   if (!booking || booking.providerId !== providerId) {
     throw new BookingError("Booking not found.");
   }
-  if (["COMPLETED", "CLOSED", "CANCELLED", "EXPIRED"].includes(booking.status)) {
-    throw new BookingError("This booking can no longer be cancelled.");
-  }
 
-  if (booking.depositPaid) {
-    await refundDeposit(bookingId);
-  }
-
-  return prisma.$transaction(async (tx) => {
-    const updatedBooking = await tx.booking.update({
-      where: { id: bookingId },
+  const updatedBooking = await prisma.$transaction(async (tx) => {
+    const cancelResult = await tx.booking.updateMany({
+      where: { id: bookingId, status: { in: statusesThatCanReach("CANCELLED") } },
       data: { status: "CANCELLED", cancelledBy: "PROVIDER", cancelledAt: new Date(), cancelReason: reason },
     });
+    if (cancelResult.count === 0) {
+      throw new BookingError("This booking can no longer be cancelled.");
+    }
 
     const provider = await tx.providerProfile.update({
       where: { id: providerId },
@@ -281,6 +295,13 @@ export async function cancelBookingByProvider(bookingId: string, providerId: str
       await tx.providerProfile.update({ where: { id: providerId }, data: { suspended: true } });
     }
 
-    return updatedBooking;
+    return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
   });
+
+  // Refund only after the cancellation write itself has won (see cancelBookingByClient).
+  if (booking.depositPaid) {
+    await refundDeposit(bookingId);
+  }
+
+  return updatedBooking;
 }
