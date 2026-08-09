@@ -31,7 +31,7 @@ export function RaiseDisputeForm({ bookingId }: { bookingId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-sm font-medium text-neutral-500 underline decoration-dotted hover:text-neutral-700"
+        className="text-sm font-medium text-ink-faint underline decoration-dotted hover:text-ink-soft"
       >
         Something wrong with this job? Raise a dispute
       </button>
@@ -40,20 +40,33 @@ export function RaiseDisputeForm({ bookingId }: { bookingId: string }) {
 
   return (
     <form action={formAction} className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-      <label htmlFor="reason" className="mb-1 block text-sm font-medium text-neutral-700">
+      <label htmlFor="reason" className="mb-1 block text-sm font-medium text-ink-soft">
         Reason
       </label>
-      <select id="reason" name="reason" required className="mb-3 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm">
+      <select id="reason" name="reason" required className="mb-3 w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm">
         {REASONS.map((reason) => (
           <option key={reason.value} value={reason.value}>
             {reason.label}
           </option>
         ))}
       </select>
-      <label htmlFor="description" className="mb-1 block text-sm font-medium text-neutral-700">
+      <label htmlFor="description" className="mb-1 block text-sm font-medium text-ink-soft">
         Describe the issue
       </label>
-      <textarea id="description" name="description" required rows={3} className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+      <textarea id="description" name="description" required rows={3} className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm" />
+
+      <label htmlFor="photos" className="mb-1 mt-3 block text-sm font-medium text-ink-soft">
+        Attach photos (up to 4, optional)
+      </label>
+      <input
+        id="photos"
+        name="photos"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        className="w-full text-sm"
+      />
+
       {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
       <div className="mt-3 flex gap-2">
         <button
@@ -63,7 +76,7 @@ export function RaiseDisputeForm({ bookingId }: { bookingId: string }) {
         >
           {isPending ? "Submitting…" : "Submit dispute"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100">
+        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle">
           Cancel
         </button>
       </div>

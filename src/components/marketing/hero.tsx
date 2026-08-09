@@ -92,7 +92,7 @@ export function Hero() {
             Get started
           </Link>
           <Link
-            href="/login"
+            href="/services"
             className="rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
           >
             Browse services

@@ -4,6 +4,7 @@ import { Calendar } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { BOOKING_STATUS_LABELS } from "@/lib/booking-constants";
+import { PageHeader } from "@/components/shared/page-header";
 
 const STATUS_TONE: Record<string, string> = {
   ACCEPTED: "bg-brand-blue-100 text-brand-blue-700",
@@ -14,8 +15,8 @@ const STATUS_TONE: Record<string, string> = {
   COMPLETED: "bg-emerald-100 text-emerald-700",
   FINAL_PAID: "bg-emerald-100 text-emerald-700",
   CLOSED: "bg-emerald-100 text-emerald-700",
-  CANCELLED: "bg-neutral-200 text-neutral-600",
-  EXPIRED: "bg-neutral-200 text-neutral-600",
+  CANCELLED: "bg-panel-subtle text-ink-soft",
+  EXPIRED: "bg-panel-subtle text-ink-soft",
   DISPUTED: "bg-red-100 text-red-700",
 };
 
@@ -30,11 +31,11 @@ export default async function ProviderJobsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="mb-6 text-2xl font-semibold text-neutral-900">Jobs</h1>
+    <div className="mx-auto max-w-7xl">
+      <PageHeader pretitle="Professional" title="Jobs" description={`${jobs.length} job${jobs.length === 1 ? "" : "s"}`} />
 
       {jobs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-neutral-300 bg-white py-16 text-center text-neutral-500">
+        <div className="rounded-2xl border border-dashed border-hairline-strong bg-panel py-16 text-center text-ink-faint">
           No jobs yet. Accepted requests will show up here.
         </div>
       ) : (
@@ -43,13 +44,13 @@ export default async function ProviderJobsPage() {
             <Link
               key={job.id}
               href={`/provider/jobs/${job.id}`}
-              className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-brand-blue-400"
+              className="flex items-center justify-between rounded-xl border border-hairline bg-panel p-4 transition hover:border-brand-green-400"
             >
               <div>
-                <p className="font-medium text-neutral-900">
+                <p className="font-medium text-ink">
                   {job.category.name} — {job.client.name}
                 </p>
-                <p className="flex items-center gap-1 text-sm text-neutral-500">
+                <p className="flex items-center gap-1 text-sm text-ink-faint">
                   <Calendar className="h-3.5 w-3.5" />
                   {job.scheduledDate.toLocaleDateString("en-JM", { dateStyle: "medium" })}
                 </p>

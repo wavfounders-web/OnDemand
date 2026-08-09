@@ -1,6 +1,7 @@
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { config } from "dotenv";
+import { slugify } from "../src/lib/slugify";
 
 config({ path: ".env.local" });
 
@@ -19,10 +20,6 @@ const CATEGORIES = [
   "Welding",
   "Cleaning",
 ] as const;
-
-function slugify(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
 
 async function main(): Promise<void> {
   const adminPhoto = "https://images.unsplash.com/photo-1585240975858-7264fd020798?q=80&w=400&auto=format&fit=crop";
@@ -44,7 +41,7 @@ async function main(): Promise<void> {
 
   const client = await prisma.user.upsert({
     where: { email: "client@ondemand.demo" },
-    update: { photoUrl: clientPhoto },
+    update: { photoUrl: clientPhoto, referralCode: "ANDRECAM01" },
     create: {
       email: "client@ondemand.demo",
       name: "Andre Campbell",
@@ -53,6 +50,22 @@ async function main(): Promise<void> {
       parish: "ST_ANDREW",
       emailVerified: new Date(),
       photoUrl: clientPhoto,
+      referralCode: "ANDRECAM01",
+    },
+  });
+
+  // Referred by Andre — demonstrates the referral stats on /client/rewards.
+  const referredFriend = await prisma.user.upsert({
+    where: { email: "friend@ondemand.demo" },
+    update: { referralCode: "KIMFACEY1" },
+    create: {
+      email: "friend@ondemand.demo",
+      name: "Kimberly Facey",
+      phone: "+1-876-555-0199",
+      isClient: true,
+      parish: "KINGSTON",
+      emailVerified: new Date(),
+      referralCode: "KIMFACEY1",
     },
   });
 
@@ -232,10 +245,12 @@ async function main(): Promise<void> {
   const kevinId = providerIdByEmail.get("kevin.electrical@ondemand.demo")!;
   const orvilleId = providerIdByEmail.get("orville.ac@ondemand.demo")!;
   const paulId = providerIdByEmail.get("paul.masonry@ondemand.demo")!;
+  const nadineId = providerIdByEmail.get("nadine.cleaning@ondemand.demo")!;
   const plumbingId = categoryByName.get("Plumbing")!;
   const electricalId = categoryByName.get("Electrical")!;
   const acId = categoryByName.get("AC & Refrigeration")!;
   const masonryId = categoryByName.get("Masonry")!;
+  const cleaningId = categoryByName.get("Cleaning")!;
 
   const existingBookings = await prisma.booking.count({ where: { clientId: client.id } });
   if (existingBookings === 0) {
@@ -357,6 +372,85 @@ async function main(): Promise<void> {
         description: "Tile edges are uneven and grout lines are inconsistent throughout the patio.",
         status: "OPEN",
       },
+    });
+  }
+
+  // Referral + XP demo data — kept independent of the existingBookings guard above
+  // so it still backfills correctly on a database that already had the original
+  // 4 demo bookings seeded before this feature existed.
+  const existingReferral = await prisma.referral.findUnique({ where: { referredUserId: referredFriend.id } });
+  if (!existingReferral) {
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+
+    const closedBooking = await prisma.booking.findFirstOrThrow({
+      where: { clientId: client.id, providerId: orvilleId, status: "CLOSED" },
+    });
+
+    // Referred friend's own completed booking — qualifies the referral below.
+    const friendBooking = await prisma.booking.create({
+      data: {
+        clientId: referredFriend.id,
+        providerId: nadineId,
+        categoryId: cleaningId,
+        status: "CLOSED",
+        scheduledDate: new Date(now - 3 * day),
+        description: "Post-move deep clean for a two-bedroom apartment.",
+        addressLine: "45 Dunrobin Avenue, Kingston 8",
+        parish: "KINGSTON",
+        depositAmount: 700,
+        finalAmount: 3500,
+        depositPaid: true,
+        finalPaid: true,
+        acceptedAt: new Date(now - 4 * day),
+        completedAt: new Date(now - 3 * day),
+        closedAt: new Date(now - 3 * day + 60 * 60 * 1000),
+      },
+    });
+    await prisma.payment.createMany({
+      data: [
+        { bookingId: friendBooking.id, amount: 700, type: "DEPOSIT", status: "SUCCEEDED", transactionRef: "seed_pi_deposit_friend" },
+        { bookingId: friendBooking.id, amount: 2800, type: "FINAL", status: "SUCCEEDED", transactionRef: "seed_pi_final_friend" },
+      ],
+    });
+
+    const referral = await prisma.referral.upsert({
+      where: { referredUserId: referredFriend.id },
+      update: {},
+      create: {
+        referrerId: client.id,
+        referredUserId: referredFriend.id,
+        status: "QUALIFIED",
+        qualifiedAt: new Date(now - 3 * day + 60 * 60 * 1000),
+      },
+    });
+
+    // XP history matching the events the seeded bookings/review represent — real
+    // dedupeKeys so this stays consistent with what the live grantXp() flow would
+    // have produced, and running the seed again is a safe no-op (unique constraint).
+    const xpGrants = [
+      { userId: client.id, amount: 50, reason: "ACCOUNT_CREATED", dedupeKey: `account-created:${client.id}` },
+      { userId: client.id, amount: 100, reason: "FIRST_BOOKING_COMPLETED", dedupeKey: `booking-completed:${closedBooking.id}` },
+      { userId: client.id, amount: 25, reason: "REVIEW_SUBMITTED", dedupeKey: `review:${closedBooking.id}:${client.id}` },
+      { userId: client.id, amount: 150, reason: "REFERRAL_QUALIFIED", dedupeKey: `referral-qualified:${referral.id}` },
+      { userId: client.id, amount: 100, reason: "REFERRAL_BOOKING_COMPLETED", dedupeKey: `referral-first-booking:${referral.id}` },
+      { userId: referredFriend.id, amount: 50, reason: "ACCOUNT_CREATED", dedupeKey: `account-created:${referredFriend.id}` },
+      { userId: referredFriend.id, amount: 100, reason: "FIRST_BOOKING_COMPLETED", dedupeKey: `booking-completed:${friendBooking.id}` },
+    ];
+    for (const grant of xpGrants) {
+      await prisma.xpTransaction.upsert({
+        where: { dedupeKey: grant.dedupeKey },
+        update: {},
+        create: grant,
+      });
+    }
+    await prisma.user.update({
+      where: { id: client.id },
+      data: { xp: xpGrants.filter((g) => g.userId === client.id).reduce((sum, g) => sum + g.amount, 0) },
+    });
+    await prisma.user.update({
+      where: { id: referredFriend.id },
+      data: { xp: xpGrants.filter((g) => g.userId === referredFriend.id).reduce((sum, g) => sum + g.amount, 0) },
     });
   }
 

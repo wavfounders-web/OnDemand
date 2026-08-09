@@ -11,7 +11,7 @@ export function CancelJobForm({ bookingId }: { bookingId: string }) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
   if (state.success) {
-    return <p className="text-sm text-neutral-500">Job cancelled.</p>;
+    return <p className="text-sm text-ink-faint">Job cancelled.</p>;
   }
 
   if (!open) {
@@ -32,10 +32,10 @@ export function CancelJobForm({ bookingId }: { bookingId: string }) {
         Cancelling after acceptance refunds the client&apos;s deposit in full and adds a strike to
         your account. Three strikes flags your account for admin review.
       </p>
-      <label htmlFor="reason" className="mb-1 block text-sm font-medium text-neutral-700">
+      <label htmlFor="reason" className="mb-1 block text-sm font-medium text-ink-soft">
         Reason
       </label>
-      <textarea id="reason" name="reason" required rows={2} className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+      <textarea id="reason" name="reason" required rows={2} className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm" />
       {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
       <div className="mt-3 flex gap-2">
         <button
@@ -45,7 +45,7 @@ export function CancelJobForm({ bookingId }: { bookingId: string }) {
         >
           {isPending ? "Cancelling…" : "Confirm cancellation"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100">
+        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle">
           Never mind
         </button>
       </div>

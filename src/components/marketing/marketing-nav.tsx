@@ -3,15 +3,29 @@ import Link from "next/link";
 export function MarketingNav() {
   return (
     <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-6 sm:px-10">
-      <span className="font-display text-xl font-semibold tracking-tight text-white">
+      <Link href="/" className="font-display text-xl font-semibold tracking-tight text-white">
         OnDemand
-      </span>
-      <Link
-        href="/login"
-        className="rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/20"
-      >
-        Sign in
       </Link>
+      <div className="flex items-center gap-3 sm:gap-6">
+        <Link href="/services" className="hidden text-sm font-medium text-white/85 transition hover:text-white sm:inline">
+          Services
+        </Link>
+        <Link href="/become-a-provider" className="hidden text-sm font-medium text-white/85 transition hover:text-white sm:inline">
+          Become a Provider
+        </Link>
+        <Link
+          href="/login"
+          className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/20 sm:px-5"
+        >
+          Sign in
+        </Link>
+        <Link
+          href="/login"
+          className="rounded-full bg-brand-green-500 px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-green-400 sm:px-5"
+        >
+          Sign up
+        </Link>
+      </div>
     </header>
   );
 }

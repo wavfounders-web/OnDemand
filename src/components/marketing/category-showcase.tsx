@@ -3,58 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Wrench, Zap, Hammer, Ruler, Snowflake, Trees, Flame, SprayCan, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { CATEGORY_VISUALS } from "@/lib/category-visuals";
+import { slugify } from "@/lib/slugify";
 
-const CATEGORIES = [
-  {
-    name: "Plumbing",
-    icon: Wrench,
-    description: "Leak repairs, pipe installs, and drainage — fixed right the first time.",
-    photo: "https://images.unsplash.com/photo-1676210133055-eab6ef033ce3?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    name: "Electrical",
-    icon: Zap,
-    description: "Wiring, panel upgrades, and troubleshooting from licensed electricians.",
-    photo: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    name: "Masonry",
-    icon: Hammer,
-    description: "Block work, tiling, and finishing for lasting structural repairs.",
-    photo: "https://images.unsplash.com/photo-1637986793694-951832cc52c5?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    name: "Carpentry",
-    icon: Ruler,
-    description: "Custom furniture, cabinetry, and structural woodwork.",
-    photo: "https://images.unsplash.com/photo-1679797850019-3d0d8659a695?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    name: "AC & Refrigeration",
-    icon: Snowflake,
-    description: "Installation, servicing, and repair to keep you cool.",
-    photo: "https://images.unsplash.com/photo-1642749776312-aa42ce20c9f5?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    name: "Landscaping",
-    icon: Trees,
-    description: "Lawn care, garden design, and yard cleanups.",
-    photo: "https://images.unsplash.com/photo-1734303023491-db8037a21f09?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    name: "Welding",
-    icon: Flame,
-    description: "Gates, grilles, and structural welding built to last.",
-    photo: "https://images.unsplash.com/photo-1466779561253-0a08336ba2ab?q=80&w=1200&auto=format&fit=crop",
-  },
-  {
-    name: "Cleaning",
-    icon: SprayCan,
-    description: "Residential and post-construction deep cleaning.",
-    photo: "https://images.unsplash.com/photo-1740657254989-42fe9c3b8cce?q=80&w=1200&auto=format&fit=crop",
-  },
-];
+const CATEGORIES = Object.entries(CATEGORY_VISUALS).map(([name, visual]) => ({ name, ...visual }));
 
 export function CategoryShowcase() {
   return (
@@ -70,7 +23,7 @@ export function CategoryShowcase() {
             </h2>
           </div>
           <Link
-            href="/login"
+            href="/services"
             className="group flex items-center gap-1.5 text-sm font-semibold text-brand-green-400 transition hover:text-brand-green-100"
           >
             See all categories
@@ -88,7 +41,7 @@ export function CategoryShowcase() {
               transition={{ duration: 0.5, delay: index * 0.06 }}
             >
               <Link
-                href="/login"
+                href={`/services/${slugify(category.name)}`}
                 className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl border border-white/10 transition hover:border-brand-green-400/50"
               >
                 <Image

@@ -1,10 +1,21 @@
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { logger } from "@/lib/logger";
+import { getFileExtension } from "@/lib/validations/file-upload";
 
 export const STORAGE_BUCKETS = {
   bookingPhotos: "booking-photos",
   providerDocuments: "provider-documents",
 } as const;
+
+/**
+ * Builds a storage path from a random UUID + the file's validated extension —
+ * never the raw user-supplied filename, which would otherwise flow unsanitized
+ * into the storage key (path-traversal-ish characters, unicode tricks, length).
+ * `prefix` is just a human-readable label in the bucket, not load-bearing.
+ */
+export function buildStoragePath(userId: string, prefix: string, file: File): string {
+  return `${userId}/${prefix}-${crypto.randomUUID()}${getFileExtension(file.name)}`;
+}
 
 const ensuredBuckets = new Set<string>();
 

@@ -3,9 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { updateProviderProfileSchema, upsertProviderServiceSchema } from "@/lib/validations/provider";
+import {
+  updateProviderProfileSchema,
+  upsertProviderServiceSchema,
+  submitVerificationDetailsSchema,
+} from "@/lib/validations/provider";
 import { validateUploadedFile, DOCUMENT_UPLOAD_OPTIONS } from "@/lib/validations/file-upload";
-import { uploadRestrictedFile, STORAGE_BUCKETS } from "@/lib/services/storage";
+import { uploadRestrictedFile, buildStoragePath, STORAGE_BUCKETS } from "@/lib/services/storage";
 import { logger } from "@/lib/logger";
 
 export interface FormActionState {
@@ -68,35 +72,73 @@ export async function submitVerificationDocumentsAction(
 ): Promise<FormActionState> {
   const { providerId, userId } = await requireProvider();
 
+  const detailsParsed = submitVerificationDetailsSchema.safeParse({
+    dateOfBirth: formData.get("dateOfBirth"),
+    trn: formData.get("trn"),
+    bankName: formData.get("bankName"),
+    bankAccountNumber: formData.get("bankAccountNumber"),
+    bankAccountHolderName: formData.get("bankAccountHolderName"),
+  });
+  if (!detailsParsed.success) return { error: detailsParsed.error.issues[0]?.message };
+
   const idDocument = formData.get("idDocument");
   const certification = formData.get("certification");
+  const proofOfAddress = formData.get("proofOfAddress");
+  const policeRecord = formData.get("policeRecord");
 
   if (!(idDocument instanceof File) || idDocument.size === 0) {
     return { error: "Upload a government-issued ID document." };
   }
+  if (!(policeRecord instanceof File) || policeRecord.size === 0) {
+    return { error: "Upload a police record or Certificate of Character." };
+  }
 
   const idDocumentError = validateUploadedFile(idDocument, DOCUMENT_UPLOAD_OPTIONS);
   if (idDocumentError) return { error: idDocumentError };
+
+  const policeRecordError = validateUploadedFile(policeRecord, DOCUMENT_UPLOAD_OPTIONS);
+  if (policeRecordError) return { error: policeRecordError };
 
   if (certification instanceof File && certification.size > 0) {
     const certificationError = validateUploadedFile(certification, DOCUMENT_UPLOAD_OPTIONS);
     if (certificationError) return { error: certificationError };
   }
 
+  if (proofOfAddress instanceof File && proofOfAddress.size > 0) {
+    const proofOfAddressError = validateUploadedFile(proofOfAddress, DOCUMENT_UPLOAD_OPTIONS);
+    if (proofOfAddressError) return { error: proofOfAddressError };
+  }
+
   let idDocumentPath: string;
+  let policeRecordPath: string;
   let certificationPath: string | undefined;
+  let proofOfAddressPath: string | undefined;
   try {
     idDocumentPath = await uploadRestrictedFile(
       STORAGE_BUCKETS.providerDocuments,
-      `${userId}/id-${Date.now()}-${idDocument.name}`,
+      buildStoragePath(userId, "id", idDocument),
       idDocument
+    );
+
+    policeRecordPath = await uploadRestrictedFile(
+      STORAGE_BUCKETS.providerDocuments,
+      buildStoragePath(userId, "police", policeRecord),
+      policeRecord
     );
 
     if (certification instanceof File && certification.size > 0) {
       certificationPath = await uploadRestrictedFile(
         STORAGE_BUCKETS.providerDocuments,
-        `${userId}/cert-${Date.now()}-${certification.name}`,
+        buildStoragePath(userId, "cert", certification),
         certification
+      );
+    }
+
+    if (proofOfAddress instanceof File && proofOfAddress.size > 0) {
+      proofOfAddressPath = await uploadRestrictedFile(
+        STORAGE_BUCKETS.providerDocuments,
+        buildStoragePath(userId, "address", proofOfAddress),
+        proofOfAddress
       );
     }
   } catch (error: unknown) {
@@ -111,8 +153,30 @@ export async function submitVerificationDocumentsAction(
       certificationUrl: certificationPath,
       verificationStatus: "PENDING",
       verificationNotes: null,
+      dateOfBirth: detailsParsed.data.dateOfBirth,
+      trn: detailsParsed.data.trn,
+      bankName: detailsParsed.data.bankName,
+      bankAccountNumber: detailsParsed.data.bankAccountNumber,
+      bankAccountHolderName: detailsParsed.data.bankAccountHolderName,
     },
   });
+
+  const documentUploads: { type: "ID" | "PROOF_OF_ADDRESS" | "CERTIFICATION" | "POLICE_RECORD"; fileUrl: string }[] = [
+    { type: "ID", fileUrl: idDocumentPath },
+    { type: "POLICE_RECORD", fileUrl: policeRecordPath },
+    ...(proofOfAddressPath ? [{ type: "PROOF_OF_ADDRESS" as const, fileUrl: proofOfAddressPath }] : []),
+    ...(certificationPath ? [{ type: "CERTIFICATION" as const, fileUrl: certificationPath }] : []),
+  ];
+
+  await Promise.all(
+    documentUploads.map(({ type, fileUrl }) =>
+      prisma.providerDocument.upsert({
+        where: { providerId_type: { providerId, type } },
+        update: { status: "UNDER_REVIEW", fileUrl },
+        create: { providerId, type, status: "UNDER_REVIEW", fileUrl },
+      })
+    )
+  );
 
   revalidatePath("/provider/profile");
   revalidatePath("/provider/dashboard");

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyWebhookSignature, decodeCheckoutMetadata } from "@/lib/paypal";
-import { markDepositPaidAndConfirm, markFinalPaidAndClose } from "@/lib/services/booking";
+import { markDepositPaidAndConfirm, markFinalPaidAndClose, BookingError } from "@/lib/services/booking";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 
@@ -50,10 +50,20 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (metadata) {
       const booking = await prisma.booking.findUnique({ where: { id: metadata.bookingId } });
       if (booking) {
-        if (metadata.paymentType === "DEPOSIT" && !booking.depositPaid) {
-          await markDepositPaidAndConfirm(metadata.bookingId, resource.id);
-        } else if (metadata.paymentType === "FINAL" && !booking.finalPaid) {
-          await markFinalPaidAndClose(metadata.bookingId, resource.id);
+        try {
+          if (metadata.paymentType === "DEPOSIT" && !booking.depositPaid) {
+            await markDepositPaidAndConfirm(metadata.bookingId, resource.id);
+          } else if (metadata.paymentType === "FINAL" && !booking.finalPaid) {
+            await markFinalPaidAndClose(metadata.bookingId, resource.id);
+          }
+        } catch (error: unknown) {
+          // A duplicate webhook delivery for an already-processed booking hits the
+          // guarded status check in these functions and throws BookingError — that's
+          // expected on a legitimate retry, not a failure. Swallow it and still
+          // acknowledge the webhook so PayPal doesn't retry indefinitely; anything
+          // else is a real problem and should surface as a 500 for PayPal to retry.
+          if (!(error instanceof BookingError)) throw error;
+          logger.error(`PayPal webhook: duplicate/late delivery for booking ${metadata.bookingId}`, error);
         }
       }
     }

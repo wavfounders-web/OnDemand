@@ -14,11 +14,11 @@ export default function TermsOfServicePage() {
       <h1 className="font-display mt-2 text-3xl font-medium tracking-tight text-brand-ink">
         The rules for using OnDemand
       </h1>
-      <p className="mt-2 text-sm text-neutral-400">Last updated: August 2026</p>
+      <p className="mt-2 text-sm text-ink-faint">Last updated: August 2026</p>
 
       <LegalDraftNotice />
 
-      <div className="space-y-8 text-sm leading-relaxed text-neutral-700">
+      <div className="space-y-8 text-sm leading-relaxed text-ink-soft">
         <section>
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">1. Acceptance &amp; eligibility</h2>
           <p>

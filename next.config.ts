@@ -6,11 +6,20 @@ import type { NextConfig } from "next";
 // this pass covers). This CSP still meaningfully restricts object embedding, framing,
 // and remote content origins -- tightening to a nonce-based script-src is a good
 // follow-up before a real public launch.
+//
+// 'unsafe-eval' is added only in development: React/Turbopack's dev mode uses eval()
+// for HMR and reconstructing stack traces. React never uses eval() in production, so
+// the production script-src stays free of it.
+const SCRIPT_SRC =
+  process.env.NODE_ENV === "development"
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline'";
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  SCRIPT_SRC,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://images.unsplash.com https://*.supabase.co",
+  "img-src 'self' data: https://images.unsplash.com https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co",
   "object-src 'none'",
@@ -18,12 +27,26 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// geolocation stays scoped to same-origin (the request wizard's "use my current
+// location" button genuinely needs it) — everything else this app never touches.
+const PERMISSIONS_POLICY = [
+  "geolocation=(self)",
+  "camera=()",
+  "microphone=()",
+  "payment=()",
+  "usb=()",
+  "magnetometer=()",
+  "gyroscope=()",
+].join(", ");
+
 const SECURITY_HEADERS = [
   { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
 
 const nextConfig: NextConfig = {
@@ -33,6 +56,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "*.supabase.co" },
     ],
   },
   async headers() {

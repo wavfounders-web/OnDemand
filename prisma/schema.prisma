@@ -100,20 +100,57 @@ enum DisputeStatus {
   REJECTED
 }
 
+enum ProviderDocumentType {
+  ID
+  PROOF_OF_ADDRESS
+  CERTIFICATION
+  POLICE_RECORD
+}
+
+enum ProviderDocumentStatus {
+  NOT_STARTED
+  REQUIRED
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum DispatchAttemptStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum BudgetTier {
+  LOWEST
+  RECOMMENDED
+  PREMIUM
+  CUSTOM
+}
+
 // ── Core models ──────────────────────────────────────────────────
 
 model User {
-  id            String    @id @default(cuid())
-  name          String
-  email         String    @unique
-  emailVerified DateTime?
-  phone         String?
-  parish        Parish?
-  photoUrl      String?
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  emailVerified    DateTime?
+  phone            String?
+  parish           Parish?
+  photoUrl         String?
+  stripeCustomerId String?
 
   isClient   Boolean @default(true)
   isProvider Boolean @default(false)
   isAdmin    Boolean @default(false)
+
+  /// Total loyalty XP. Level is computed on the fly from this + PlatformConfig.levelThresholds,
+  /// never stored, so editing thresholds can't leave a user's stored level stale.
+  xp Int @default(0)
+
+  /// Generated once at account creation (see the NextAuth createUser event in auth.ts).
+  referralCode String? @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -123,14 +160,18 @@ model User {
 
   providerProfile ProviderProfile?
 
-  bookingsAsClient   Booking[]      @relation("ClientBookings")
-  messages           Message[]
-  reviewsGiven       Review[]       @relation("ReviewsGiven")
-  reviewsReceived    Review[]       @relation("ReviewsReceived")
-  disputesRaised     Dispute[]      @relation("DisputesRaised")
-  disputesResolved   Dispute[]      @relation("DisputesResolved")
-  notifications      Notification[]
-  categoriesCreated  ServiceCategory[]
+  bookingsAsClient  Booking[]         @relation("ClientBookings")
+  messages          Message[]
+  reviewsGiven      Review[]          @relation("ReviewsGiven")
+  reviewsReceived   Review[]          @relation("ReviewsReceived")
+  disputesRaised    Dispute[]         @relation("DisputesRaised")
+  disputesResolved  Dispute[]         @relation("DisputesResolved")
+  notifications     Notification[]
+  categoriesCreated ServiceCategory[]
+  savedAddresses    SavedAddress[]
+  xpTransactions    XpTransaction[]
+  referralsMade     Referral[]        @relation("ReferralsMade")
+  referredBy        Referral?         @relation("ReferralReceived")
 
   @@index([email])
 }
@@ -140,12 +181,18 @@ model ProviderProfile {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  bio               String?
+  bio                String?
   idDocumentUrl      String?
   certificationUrl   String?
-  portfolioUrls      String[] @default([])
+  portfolioUrls      String[]           @default([])
   verificationStatus VerificationStatus @default(PENDING)
   verificationNotes  String?
+
+  dateOfBirth           DateTime?
+  trn                   String?
+  bankName              String?
+  bankAccountNumber     String?
+  bankAccountHolderName String?
 
   strikeCount   Int     @default(0)
   suspended     Boolean @default(false)
@@ -156,18 +203,20 @@ model ProviderProfile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  services ProviderService[]
-  bookings Booking[]          @relation("ProviderBookings")
-  payouts  Payout[]
+  services         ProviderService[]
+  bookings         Booking[]          @relation("ProviderBookings")
+  payouts          Payout[]
+  documents        ProviderDocument[]
+  dispatchAttempts DispatchAttempt[]
 
   @@index([verificationStatus])
 }
 
 model ServiceCategory {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  slug      String   @unique
-  active    Boolean  @default(true)
+  id     String  @id @default(cuid())
+  name   String  @unique
+  slug   String  @unique
+  active Boolean @default(true)
 
   createdById String?
   createdBy   User?   @relation(fields: [createdById], references: [id])
@@ -180,12 +229,12 @@ model ServiceCategory {
 }
 
 model ProviderService {
-  id          String   @id @default(cuid())
+  id          String          @id @default(cuid())
   providerId  String
   provider    ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
   categoryId  String
   category    ServiceCategory @relation(fields: [categoryId], references: [id])
-  price       Decimal  @db.Decimal(10, 2)
+  price       Decimal         @db.Decimal(10, 2)
   description String?
 
   createdAt DateTime @default(now())
@@ -215,11 +264,14 @@ model Booking {
   latitude      Float?
   longitude     Float?
   photos        String[] @default([])
+  afterPhotos   String[] @default([])
 
-  depositAmount Decimal @db.Decimal(10, 2)
-  finalAmount   Decimal @db.Decimal(10, 2)
-  depositPaid   Boolean @default(false)
-  finalPaid     Boolean @default(false)
+  depositAmount      Decimal    @db.Decimal(10, 2)
+  finalAmount        Decimal    @db.Decimal(10, 2)
+  depositPaid        Boolean    @default(false)
+  finalPaid          Boolean    @default(false)
+  budgetTier         BudgetTier @default(RECOMMENDED)
+  customBudgetAmount Decimal?   @db.Decimal(10, 2)
 
   requestedAt DateTime  @default(now())
   expiresAt   DateTime?
@@ -227,17 +279,18 @@ model Booking {
   completedAt DateTime?
   closedAt    DateTime?
 
-  cancelledAt DateTime?
-  cancelledBy CancelledBy?
+  cancelledAt  DateTime?
+  cancelledBy  CancelledBy?
   cancelReason String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  payments  Payment[]
-  messages  Message[]
-  reviews   Review[]
-  disputes  Dispute[]
+  payments         Payment[]
+  messages         Message[]
+  reviews          Review[]
+  disputes         Dispute[]
+  dispatchAttempts DispatchAttempt[]
 
   @@index([status])
   @@index([clientId])
@@ -245,9 +298,9 @@ model Booking {
 }
 
 model Payment {
-  id      String  @id @default(cuid())
+  id        String  @id @default(cuid())
   bookingId String
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   amount         Decimal       @db.Decimal(10, 2)
   type           PaymentType
@@ -325,17 +378,68 @@ model Dispute {
 
   reason      DisputeReason
   description String
+  photos      String[]      @default([])
   status      DisputeStatus @default(OPEN)
 
   resolutionNotes String?
   resolvedById    String?
-  resolvedBy      User?   @relation("DisputesResolved", fields: [resolvedById], references: [id])
+  resolvedBy      User?     @relation("DisputesResolved", fields: [resolvedById], references: [id])
   resolvedAt      DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([status])
+}
+
+model SavedAddress {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  label       String
+  addressLine String
+  parish      Parish
+  isPrimary   Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model ProviderDocument {
+  id         String          @id @default(cuid())
+  providerId String
+  provider   ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  type    ProviderDocumentType
+  status  ProviderDocumentStatus @default(NOT_STARTED)
+  fileUrl String?
+  notes   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([providerId, type])
+}
+
+model DispatchAttempt {
+  id        String  @id @default(cuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  providerId String
+  provider   ProviderProfile @relation(fields: [providerId], references: [id])
+
+  score       Float
+  status      DispatchAttemptStatus @default(PENDING)
+  offeredAt   DateTime              @default(now())
+  respondedAt DateTime?
+  expiresAt   DateTime
+
+  @@index([bookingId])
+  @@index([providerId, status])
 }
 
 model Notification {
@@ -350,9 +454,95 @@ model Notification {
 
   sentStatus NotificationStatus @default(PENDING)
 
+  /// Optional idempotency key (e.g. "booking-accepted:{bookingId}") so a retried
+  /// event can't send/log a duplicate notification for the same trigger.
+  eventKey String? @unique
+
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+/// A single XP grant, always tied to a deterministic dedupeKey so the same
+/// real-world event (e.g. "completed booking X") can never grant XP twice,
+/// even if the triggering hook fires more than once.
+model XpTransaction {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  amount Int
+  reason String
+
+  dedupeKey String @unique
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum ReferralDiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum ReferralStatus {
+  PENDING
+  QUALIFIED
+}
+
+/// Recorded when a new user signs up via another user's /r/[code] link. Stays
+/// PENDING (no reward yet) until the referred user completes their first
+/// booking — this is the fraud-prevention gate: fake signups alone never pay out.
+model Referral {
+  id String @id @default(cuid())
+
+  referrerId String
+  referrer   User   @relation("ReferralsMade", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  referredUserId String @unique
+  referredUser   User   @relation("ReferralReceived", fields: [referredUserId], references: [id], onDelete: Cascade)
+
+  status ReferralStatus @default(PENDING)
+
+  createdAt   DateTime  @default(now())
+  qualifiedAt DateTime?
+
+  @@index([referrerId])
+}
+
+/// Singleton row (id is always 1) backing every "configurable" value referenced
+/// elsewhere: XP amounts, level thresholds, referral rewards, and matching
+/// weights. Defaults mirror the values that were previously hardcoded in
+/// matching.ts/dispatch.ts, so behavior is unchanged until an admin edits them.
+model PlatformConfig {
+  id Int @id @default(1)
+
+  xpAccountCreation  Int @default(50)
+  xpFirstBooking     Int @default(100)
+  xpCompletedBooking Int @default(50)
+  xpReview           Int @default(25)
+  xpReferral         Int @default(150)
+  xpReferralBooking  Int @default(100)
+
+  /// Array of { level: number, name: string, minXp: number }, ascending by minXp.
+  levelThresholds Json @default("[{\"level\":1,\"name\":\"Newcomer\",\"minXp\":0},{\"level\":2,\"name\":\"Regular\",\"minXp\":150},{\"level\":3,\"name\":\"Trusted Customer\",\"minXp\":400},{\"level\":4,\"name\":\"VIP\",\"minXp\":800},{\"level\":5,\"name\":\"Elite\",\"minXp\":1500}]")
+
+  referralDiscountType   ReferralDiscountType @default(PERCENTAGE)
+  referralDiscountAmount Decimal              @default(10) @db.Decimal(10, 2)
+
+  matchParishWeight              Int @default(25)
+  matchRatingWeight              Int @default(25)
+  matchCompletionWeight          Int @default(20)
+  matchCancellationWeight        Int @default(20)
+  matchWorkloadPenaltyPerBooking Int @default(4)
+  matchWorkloadCap               Int @default(5)
+  matchBudgetWeight              Int @default(15)
+
+  offerWindowSeconds Int @default(90)
+
+  updatedAt DateTime @updatedAt
 }
 
 // ── NextAuth (Auth.js) models ───────────────────────────────────

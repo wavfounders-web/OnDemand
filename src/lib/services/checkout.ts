@@ -106,9 +106,18 @@ export async function confirmCheckoutSession(orderId: string, requestingClientId
     return;
   }
 
-  if (metadata.paymentType === "DEPOSIT" && !booking.depositPaid) {
-    await markDepositPaidAndConfirm(metadata.bookingId, captureId);
-  } else if (metadata.paymentType === "FINAL" && !booking.finalPaid) {
-    await markFinalPaidAndClose(metadata.bookingId, captureId);
+  try {
+    if (metadata.paymentType === "DEPOSIT" && !booking.depositPaid) {
+      await markDepositPaidAndConfirm(metadata.bookingId, captureId);
+    } else if (metadata.paymentType === "FINAL" && !booking.finalPaid) {
+      await markFinalPaidAndClose(metadata.bookingId, captureId);
+    }
+  } catch (error: unknown) {
+    // The atomic status guard inside markDepositPaidAndConfirm/markFinalPaidAndClose
+    // throws BookingError when the booking already moved on (e.g. the webhook or a
+    // concurrent page load won this race first) — that's a benign duplicate, not a
+    // real failure. Anything else should surface.
+    if (!(error instanceof BookingError)) throw error;
+    logger.error(`PayPal order ${orderId}: duplicate/late confirmation for booking ${metadata.bookingId}`, error);
   }
 }

@@ -5,11 +5,13 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resolveDispute } from "@/lib/services/dispute";
 import { sendEmailNotification } from "@/lib/services/notifications";
+import { slugify } from "@/lib/slugify";
 import {
   createCategorySchema,
   toggleCategorySchema,
   verificationDecisionSchema,
   resolveDisputeSchema,
+  updatePlatformConfigSchema,
 } from "@/lib/validations/admin";
 
 export interface FormActionState {
@@ -21,10 +23,6 @@ async function requireAdminId(): Promise<string> {
   const session = await auth();
   if (!session?.user?.isAdmin) throw new Error("Not authenticated as an admin.");
   return session.user.id;
-}
-
-function slugify(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
 export async function createCategoryAction(
@@ -67,10 +65,25 @@ export async function verificationDecisionAction(
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const provider = await prisma.providerProfile.update({
-    where: { id: parsed.data.providerId },
+  // Guarded: only act if this provider is still PENDING — otherwise a double-submit
+  // (or two admins reviewing the same provider) could re-send the decision email
+  // twice, or let a stale decision silently overwrite a fresher one.
+  const guardResult = await prisma.providerProfile.updateMany({
+    where: { id: parsed.data.providerId, verificationStatus: "PENDING" },
     data: { verificationStatus: parsed.data.decision, verificationNotes: parsed.data.notes },
+  });
+  if (guardResult.count === 0) {
+    return { error: "This provider's verification was already decided." };
+  }
+
+  const provider = await prisma.providerProfile.findUniqueOrThrow({
+    where: { id: parsed.data.providerId },
     include: { user: true },
+  });
+
+  await prisma.providerDocument.updateMany({
+    where: { providerId: parsed.data.providerId },
+    data: { status: parsed.data.decision === "APPROVED" ? "VERIFIED" : "REJECTED" },
   });
 
   await sendEmailNotification({
@@ -121,5 +134,23 @@ export async function resolveDisputeAction(
   });
 
   revalidatePath("/admin/disputes");
+  return { success: true };
+}
+
+export async function updatePlatformConfigAction(
+  _prevState: FormActionState,
+  formData: FormData
+): Promise<FormActionState> {
+  await requireAdminId();
+  const parsed = updatePlatformConfigSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+
+  await prisma.platformConfig.upsert({
+    where: { id: 1 },
+    create: { id: 1, ...parsed.data },
+    update: parsed.data,
+  });
+
+  revalidatePath("/admin/settings");
   return { success: true };
 }
