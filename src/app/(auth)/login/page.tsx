@@ -10,7 +10,13 @@ const DEMO_ACCOUNTS = [
   { label: "Admin demo", email: "admin@ondemand.demo", redirectTo: "/admin/dashboard" },
 ];
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="w-full max-w-sm">
@@ -22,6 +28,11 @@ export default function LoginPage() {
           <p className="mb-6 text-sm text-neutral-500">
             We&apos;ll email you a secure link — no password needed.
           </p>
+          {error ? (
+            <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+              Could not send the sign-in email. Please try again.
+            </p>
+          ) : null}
           <MagicLinkForm />
         </div>
 

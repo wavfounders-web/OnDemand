@@ -56,7 +56,7 @@ export default function TermsOfServicePage() {
             <li>Once a Provider accepts, the Client pays a 20% deposit to confirm the booking.</li>
             <li>The remaining 80% is due on completion of the job.</li>
             <li>
-              Card payments are processed by Stripe. Cancellation, refund, and dispute rules are
+              Card payments are processed by PayPal. Cancellation, refund, and dispute rules are
               set out in our{" "}
               <a href="/refund-policy" className="text-brand-blue-600 underline">
                 Refund &amp; Cancellation Policy

@@ -13,7 +13,7 @@ import { payDepositAction, payFinalAction } from "./actions";
 
 interface BookingDetailPageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{ token?: string }>;
 }
 
 const CANCELLABLE_STATUSES = new Set(["REQUESTED", "ACCEPTED", "CONFIRMED", "ON_THE_WAY"]);
@@ -22,13 +22,13 @@ const DISPUTABLE_STATUSES = new Set(["COMPLETED", "FINAL_PAID", "CLOSED"]);
 
 export default async function BookingDetailPage({ params, searchParams }: BookingDetailPageProps) {
   const { id } = await params;
-  const { session_id: sessionId } = await searchParams;
+  const { token: orderId } = await searchParams;
   const session = await auth();
   if (!session?.user?.isClient) redirect("/login");
 
   await expireStaleRequests();
-  if (sessionId) {
-    await confirmCheckoutSession(sessionId, session.user.id);
+  if (orderId) {
+    await confirmCheckoutSession(orderId, session.user.id);
   }
 
   const booking = await prisma.booking.findUnique({

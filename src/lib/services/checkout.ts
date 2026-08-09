@@ -1,15 +1,22 @@
 import { prisma } from "@/lib/prisma";
-import { stripe } from "@/lib/stripe";
+import {
+  createOrder,
+  getOrder,
+  captureOrder,
+  encodeCheckoutMetadata,
+  decodeCheckoutMetadata,
+} from "@/lib/paypal";
 import { BookingError, markDepositPaidAndConfirm, markFinalPaidAndClose } from "@/lib/services/booking";
+import { logger } from "@/lib/logger";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 /**
- * Stripe does not support JMD as a checkout currency, so test-mode charges run in USD
+ * PayPal does not support JMD as a checkout currency, so test-mode charges run in USD
  * with the same numeric amount shown to the client in J$. This is a demo-mode simplification —
  * a real launch needs a confirmed settlement currency and FX conversion before going live.
  */
-const CHECKOUT_CURRENCY = "usd";
+const CHECKOUT_CURRENCY = "USD";
 
 async function createCheckoutSession(
   bookingId: string,
@@ -32,31 +39,21 @@ async function createCheckoutSession(
     throw new BookingError("Final payment already made.");
   }
 
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    payment_method_types: ["card"],
-    line_items: [
-      {
-        price_data: {
-          currency: CHECKOUT_CURRENCY,
-          unit_amount: Math.round(Number(amount) * 100),
-          product_data: {
-            name: `${paymentType === "DEPOSIT" ? "Deposit" : "Final payment"} — ${booking.category.name} with ${booking.provider.user.name}`,
-          },
-        },
-        quantity: 1,
-      },
-    ],
-    metadata: { bookingId, paymentType, clientId },
-    success_url: `${APP_URL}/client/bookings/${bookingId}?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${APP_URL}/client/bookings/${bookingId}?payment=cancelled`,
+  const order = await createOrder({
+    amount: Number(amount),
+    currency: CHECKOUT_CURRENCY,
+    description: `${paymentType === "DEPOSIT" ? "Deposit" : "Final payment"} — ${booking.category.name} with ${booking.provider.user.name}`,
+    customId: encodeCheckoutMetadata({ bookingId, paymentType, clientId }),
+    returnUrl: `${APP_URL}/client/bookings/${bookingId}`,
+    cancelUrl: `${APP_URL}/client/bookings/${bookingId}?payment=cancelled`,
   });
 
-  if (!session.url) {
+  const approveUrl = order.links.find((link) => link.rel === "approve")?.href;
+  if (!approveUrl) {
     throw new BookingError("Could not start checkout session.");
   }
 
-  return session.url;
+  return approveUrl;
 }
 
 export function createDepositCheckoutSession(bookingId: string, clientId: string) {
@@ -68,27 +65,50 @@ export function createFinalCheckoutSession(bookingId: string, clientId: string) 
 }
 
 /**
- * Confirms a checkout session on return from Stripe (via the success_url's session_id).
+ * Confirms an order on return from PayPal (via the return_url's `token` order ID).
  * This lets the demo work end-to-end without a publicly reachable webhook endpoint;
  * the webhook route provides the production-correct path once deployed.
  */
-export async function confirmCheckoutSession(sessionId: string, requestingClientId: string): Promise<void> {
-  const session = await stripe.checkout.sessions.retrieve(sessionId);
-  if (session.payment_status !== "paid") return;
+export async function confirmCheckoutSession(orderId: string, requestingClientId: string): Promise<void> {
+  let order = await getOrder(orderId);
+  if (order.status === "APPROVED") {
+    try {
+      order = await captureOrder(orderId);
+    } catch (error: unknown) {
+      // A concurrent request (double navigation, browser retry) may have already
+      // captured this order between our getOrder and captureOrder calls. Re-fetch
+      // to check before treating this as a real failure.
+      order = await getOrder(orderId);
+      if (order.status !== "COMPLETED") {
+        logger.error(`PayPal capture failed for order ${orderId}`, error);
+        throw error;
+      }
+    }
+  }
+  if (order.status !== "COMPLETED") return;
 
-  const bookingId = session.metadata?.bookingId;
-  const paymentType = session.metadata?.paymentType;
-  const sessionClientId = session.metadata?.clientId;
-  if (!bookingId || !paymentType || sessionClientId !== requestingClientId) return;
+  const purchaseUnit = order.purchase_units?.[0];
+  const metadata = decodeCheckoutMetadata(purchaseUnit?.custom_id);
+  if (!metadata || metadata.clientId !== requestingClientId) {
+    logger.error(`PayPal order ${orderId} metadata missing or client mismatch`, { metadata, requestingClientId });
+    return;
+  }
 
-  const transactionRef = typeof session.payment_intent === "string" ? session.payment_intent : session.id;
+  const captureId = purchaseUnit?.payments?.captures?.[0]?.id;
+  if (!captureId) {
+    logger.error(`PayPal order ${orderId} completed with no capture id`, { purchaseUnit });
+    return;
+  }
 
-  const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
-  if (!booking || booking.clientId !== requestingClientId) return;
+  const booking = await prisma.booking.findUnique({ where: { id: metadata.bookingId } });
+  if (!booking || booking.clientId !== requestingClientId) {
+    logger.error(`PayPal order ${orderId} booking not found or client mismatch`, { metadata, requestingClientId });
+    return;
+  }
 
-  if (paymentType === "DEPOSIT" && !booking.depositPaid) {
-    await markDepositPaidAndConfirm(bookingId, transactionRef);
-  } else if (paymentType === "FINAL" && !booking.finalPaid) {
-    await markFinalPaidAndClose(bookingId, transactionRef);
+  if (metadata.paymentType === "DEPOSIT" && !booking.depositPaid) {
+    await markDepositPaidAndConfirm(metadata.bookingId, captureId);
+  } else if (metadata.paymentType === "FINAL" && !booking.finalPaid) {
+    await markFinalPaidAndClose(metadata.bookingId, captureId);
   }
 }
