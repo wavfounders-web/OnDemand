@@ -16,6 +16,9 @@ const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1, "NEXT_PUBLIC_SUPABASE_ANON_KEY is required"),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, "SUPABASE_SERVICE_ROLE_KEY is required"),
   NEXT_PUBLIC_APP_URL: z.string().min(1, "NEXT_PUBLIC_APP_URL is required"),
+  // Optional: only needed to enable the "Continue with Google" signup option.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 function validateEnv(): void {
@@ -23,7 +26,7 @@ function validateEnv(): void {
   if (!result.success) {
     const missing = result.error.issues.map((issue) => issue.path.join(".")).join(", ");
     throw new Error(
-      `Invalid environment configuration — missing or empty: ${missing}. Check .env.local against .env.local.example.`
+      `Invalid environment configuration, missing or empty: ${missing}. Check .env.local against .env.local.example.`
     );
   }
 }

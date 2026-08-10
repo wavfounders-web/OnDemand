@@ -54,7 +54,7 @@ const STEPS: Step[] = [
   {
     icon: Mail,
     title: "Create your account",
-    copy: "Sign up in seconds with just your email — no password to remember.",
+    copy: "Sign up in seconds with just your email. No password to remember.",
     mockup: (
       <MockupCard>
         <MiniField label="Email" value="you@example.com" />
@@ -100,7 +100,7 @@ const STEPS: Step[] = [
   {
     icon: Landmark,
     title: "Add your payout details",
-    copy: "Tell us where to send your earnings — paid out weekly, automatically.",
+    copy: "Tell us where to send your earnings, paid out weekly, automatically.",
     mockup: (
       <MockupCard>
         <MiniField label="Bank" value="National Commercial Bank" />
@@ -111,14 +111,14 @@ const STEPS: Step[] = [
   {
     icon: PartyPopper,
     title: "Get approved & start earning",
-    copy: "Our team reviews your documents — usually within 1–2 business days. Once verified, job offers start coming in.",
+    copy: "Our team reviews your documents, usually within 1–2 business days. Once verified, job offers start coming in.",
     mockup: (
       <MockupCard>
         <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-100 px-2 py-0.5 text-[11px] font-medium text-brand-green-700">
           <Check className="h-3 w-3" /> Verified
         </span>
         <div className="rounded-md border border-hairline bg-panel px-2.5 py-1.5 text-xs text-ink-soft">
-          New job available — Plumbing
+          New job available: Plumbing
         </div>
       </MockupCard>
     ),

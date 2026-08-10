@@ -11,6 +11,7 @@ import {
 import { validateUploadedFile, DOCUMENT_UPLOAD_OPTIONS } from "@/lib/validations/file-upload";
 import { uploadRestrictedFile, buildStoragePath, STORAGE_BUCKETS } from "@/lib/services/storage";
 import { logger } from "@/lib/logger";
+import { encryptField } from "@/lib/encryption";
 
 export interface FormActionState {
   error?: string;
@@ -93,19 +94,19 @@ export async function submitVerificationDocumentsAction(
     return { error: "Upload a police record or Certificate of Character." };
   }
 
-  const idDocumentError = validateUploadedFile(idDocument, DOCUMENT_UPLOAD_OPTIONS);
+  const idDocumentError = await validateUploadedFile(idDocument, DOCUMENT_UPLOAD_OPTIONS);
   if (idDocumentError) return { error: idDocumentError };
 
-  const policeRecordError = validateUploadedFile(policeRecord, DOCUMENT_UPLOAD_OPTIONS);
+  const policeRecordError = await validateUploadedFile(policeRecord, DOCUMENT_UPLOAD_OPTIONS);
   if (policeRecordError) return { error: policeRecordError };
 
   if (certification instanceof File && certification.size > 0) {
-    const certificationError = validateUploadedFile(certification, DOCUMENT_UPLOAD_OPTIONS);
+    const certificationError = await validateUploadedFile(certification, DOCUMENT_UPLOAD_OPTIONS);
     if (certificationError) return { error: certificationError };
   }
 
   if (proofOfAddress instanceof File && proofOfAddress.size > 0) {
-    const proofOfAddressError = validateUploadedFile(proofOfAddress, DOCUMENT_UPLOAD_OPTIONS);
+    const proofOfAddressError = await validateUploadedFile(proofOfAddress, DOCUMENT_UPLOAD_OPTIONS);
     if (proofOfAddressError) return { error: proofOfAddressError };
   }
 
@@ -154,9 +155,9 @@ export async function submitVerificationDocumentsAction(
       verificationStatus: "PENDING",
       verificationNotes: null,
       dateOfBirth: detailsParsed.data.dateOfBirth,
-      trn: detailsParsed.data.trn,
+      trn: encryptField(detailsParsed.data.trn),
       bankName: detailsParsed.data.bankName,
-      bankAccountNumber: detailsParsed.data.bankAccountNumber,
+      bankAccountNumber: encryptField(detailsParsed.data.bankAccountNumber),
       bankAccountHolderName: detailsParsed.data.bankAccountHolderName,
     },
   });

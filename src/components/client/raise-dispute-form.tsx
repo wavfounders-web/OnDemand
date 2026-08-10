@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { raiseDisputeAction, type FormActionState } from "@/app/client/bookings/[id]/actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const REASONS: { value: string; label: string }[] = [
   { value: "JOB_NOT_COMPLETED", label: "Job not completed as described" },
   { value: "NO_SHOW", label: "Provider did not show up" },
@@ -28,13 +30,13 @@ export function RaiseDisputeForm({ bookingId }: { bookingId: string }) {
 
   if (!open) {
     return (
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="button"
         onClick={() => setOpen(true)}
         className="text-sm font-medium text-ink-faint underline decoration-dotted hover:text-ink-soft"
       >
         Something wrong with this job? Raise a dispute
-      </button>
+      </Button>
     );
   }
 
@@ -58,7 +60,7 @@ export function RaiseDisputeForm({ bookingId }: { bookingId: string }) {
       <label htmlFor="photos" className="mb-1 mt-3 block text-sm font-medium text-ink-soft">
         Attach photos (up to 4, optional)
       </label>
-      <input
+      <Input
         id="photos"
         name="photos"
         type="file"
@@ -69,16 +71,16 @@ export function RaiseDisputeForm({ bookingId }: { bookingId: string }) {
 
       {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
       <div className="mt-3 flex gap-2">
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="submit"
           disabled={isPending}
           className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-700 disabled:opacity-50"
         >
           {isPending ? "Submitting…" : "Submit dispute"}
-        </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle">
+        </Button>
+        <Button variant="unstyled" size="unstyled" type="button" onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle">
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   );

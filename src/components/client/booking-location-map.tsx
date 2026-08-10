@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, Marker, CircleMarker, Popup } from "react-leaf
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { PARISH_COORDINATES } from "@/lib/parish-coordinates";
+import { MAP_COLORS } from "@/lib/map-colors";
 
 const jobMarkerIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -48,13 +49,13 @@ export function BookingLocationMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Marker position={jobPosition} icon={jobMarkerIcon}>
-          <Popup>{hasPreciseJobPin ? "Job site" : `Job site (approximate — ${formatParishName(jobParish)})`}</Popup>
+          <Popup>{hasPreciseJobPin ? "Job site" : `Job site (approximate, ${formatParishName(jobParish)})`}</Popup>
         </Marker>
         {providerPosition ? (
           <CircleMarker
             center={providerPosition}
             radius={14}
-            pathOptions={{ color: "#059669", fillColor: "#10b981", fillOpacity: 0.25, weight: 1.5 }}
+            pathOptions={{ color: MAP_COLORS.brandGreen600, fillColor: MAP_COLORS.brandGreen500, fillOpacity: 0.25, weight: 1.5 }}
           >
             <Popup>
               {providerName} is based in {formatParishName(providerParish as string)}
@@ -65,12 +66,12 @@ export function BookingLocationMap({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-panel-muted px-3 py-2 text-xs text-ink-faint">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-red-500" />
-          {hasPreciseJobPin ? "Job site" : `Job site — approximate (${formatParishName(jobParish)})`}
+          {hasPreciseJobPin ? "Job site" : `Job site, approximate (${formatParishName(jobParish)})`}
         </span>
         {providerPosition ? (
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-brand-green-500" />
-            {providerName}&apos;s service area — {formatParishName(providerParish as string)}
+            {providerName}&apos;s service area, {formatParishName(providerParish as string)}
           </span>
         ) : null}
       </div>

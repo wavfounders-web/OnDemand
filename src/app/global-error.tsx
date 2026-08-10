@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { Button } from "@/components/ui/button";
 interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
@@ -42,7 +43,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             Reference: {error.digest}
           </p>
         ) : null}
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="button"
           onClick={reset}
           style={{
@@ -58,7 +59,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           }}
         >
           Try again
-        </button>
+        </Button>
       </body>
     </html>
   );

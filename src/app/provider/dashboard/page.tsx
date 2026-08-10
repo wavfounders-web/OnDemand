@@ -12,6 +12,7 @@ import { ParishMap } from "@/components/shared/parish-map-loader";
 import { getPeriodStats } from "@/lib/admin-stats";
 import type { BookingStatus } from "@/generated/prisma/enums";
 
+import { Button } from "@/components/ui/button";
 const ACTIVE_STATUSES: BookingStatus[] = ["CONFIRMED", "ON_THE_WAY", "IN_PROGRESS"];
 
 export default async function ProviderDashboardPage() {
@@ -77,11 +78,11 @@ export default async function ProviderDashboardPage() {
             <div>
               <p className="text-sm text-ink-faint">Availability</p>
               <p className="font-medium text-ink">
-                {provider.available ? "Accepting new requests" : "Paused — not visible to clients"}
+                {provider.available ? "Accepting new requests" : "Paused: not visible to clients"}
               </p>
             </div>
             <form action={toggleAvailabilityAction}>
-              <button
+              <Button variant="unstyled" size="unstyled"
                 type="submit"
                 className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
                   provider.available
@@ -91,7 +92,7 @@ export default async function ProviderDashboardPage() {
               >
                 <Power className="h-4 w-4" />
                 {provider.available ? "Available" : "Paused"}
-              </button>
+              </Button>
             </form>
           </div>
 

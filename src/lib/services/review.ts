@@ -18,7 +18,7 @@ export async function submitReview(input: SubmitReviewInput) {
   if (input.rating < 1 || input.rating > 5) {
     throw new BookingError("Rating must be between 1 and 5.");
   }
-  if (isRateLimited(`submit-review:${input.reviewerId}`, REVIEW_MAX_ATTEMPTS, REVIEW_WINDOW_MS)) {
+  if (await isRateLimited(`submit-review:${input.reviewerId}`, REVIEW_MAX_ATTEMPTS, REVIEW_WINDOW_MS)) {
     throw new BookingError("Too many reviews submitted recently. Please try again later.");
   }
 

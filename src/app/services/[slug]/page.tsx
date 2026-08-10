@@ -73,7 +73,7 @@ export default async function ServiceCategoryPage({ params }: ServiceCategoryPag
       <section className="mx-auto max-w-6xl px-6 py-16 sm:px-10">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           <ValueProp icon={ShieldCheck} title="Verified pros" copy="Every provider submits ID and certification before appearing in search." />
-          <ValueProp icon={Banknote} title="Upfront pricing" copy="See rates before you book — only a 20% deposit is due once a pro accepts." />
+          <ValueProp icon={Banknote} title="Upfront pricing" copy="See rates before you book: only a 20% deposit is due once a pro accepts." />
           <ValueProp icon={Clock} title="Track in real time" copy="Chat directly with your pro and follow the job status from request to done." />
         </div>
       </section>

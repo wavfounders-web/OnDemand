@@ -2,6 +2,8 @@ import "@/lib/env";
 import NextAuth from "next-auth";
 import Resend from "next-auth/providers/resend";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
+import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
@@ -11,6 +13,10 @@ import { grantXp } from "@/lib/services/xp";
 import { getPlatformConfig } from "@/lib/services/platform-config";
 import { generateUniqueReferralCode, captureReferralSignup } from "@/lib/services/referral";
 import { REFERRAL_COOKIE_NAME } from "@/lib/referral-cookie";
+import { isRateLimited } from "@/lib/rate-limit";
+
+const PASSWORD_LOGIN_MAX_ATTEMPTS = 5;
+const PASSWORD_LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 /**
  * Hard-gated on Vercel's own VERCEL_ENV in addition to the DEMO_MODE flag --
@@ -44,6 +50,40 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
     Resend({
       apiKey: process.env.RESEND_API_KEY,
       from: process.env.EMAIL_FROM ?? "OnDemand <onboarding@resend.dev>",
+    }),
+    // Only registered when real OAuth credentials are configured, so an
+    // unconfigured deployment doesn't expose a Google button that errors
+    // when clicked.
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? [
+          Google({
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          }),
+        ]
+      : []),
+    Credentials({
+      id: "password-login",
+      name: "Email and password",
+      credentials: {
+        email: { label: "Email", type: "text" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        const email = typeof credentials?.email === "string" ? credentials.email.trim().toLowerCase() : null;
+        const password = typeof credentials?.password === "string" ? credentials.password : null;
+        if (!email || !password) return null;
+
+        if (await isRateLimited(`password-login:${email}`, PASSWORD_LOGIN_MAX_ATTEMPTS, PASSWORD_LOGIN_WINDOW_MS)) {
+          return null;
+        }
+
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user?.passwordHash) return null;
+
+        const isValid = await bcrypt.compare(password, user.passwordHash);
+        return isValid ? user : null;
+      },
     }),
     Credentials({
       id: "demo-login",

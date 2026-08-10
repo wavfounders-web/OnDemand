@@ -7,6 +7,8 @@ import { parseIntent } from "@/lib/services/intent-parser";
 import { nearestParish } from "@/lib/parish-coordinates";
 import { createDispatchRequestAction, type RequestActionState } from "./actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const AddressMapPicker = dynamic(
   () => import("@/components/client/address-map-picker").then((mod) => mod.AddressMapPicker),
   { ssr: false, loading: () => <div className="h-64 w-full animate-pulse rounded-lg bg-panel-subtle" /> }
@@ -215,7 +217,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
           {suggestedCategory ? (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-brand-green-600">
               <Sparkles className="h-3.5 w-3.5" />
-              Looks like <span className="font-medium">{suggestedCategory.name}</span> — confirm below.
+              Looks like <span className="font-medium">{suggestedCategory.name}</span>. Confirm below.
             </p>
           ) : null}
         </div>
@@ -243,7 +245,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
           <label htmlFor="photos" className="mb-1 block text-sm font-medium text-ink-soft">
             Photos (optional)
           </label>
-          <input
+          <Input
             id="photos"
             name="photos"
             type="file"
@@ -255,13 +257,13 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
         </div>
 
         {stepError ? <p className="text-sm text-red-600">{stepError}</p> : null}
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="button"
           onClick={handleContinue}
           className="rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700"
         >
           Continue
-        </button>
+        </Button>
       </div>
 
       {/* Step 2: Location */}
@@ -279,7 +281,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
             >
               {savedAddresses.map((address) => (
                 <option key={address.id} value={address.id}>
-                  {address.label} — {address.addressLine}
+                  {address.label} · {address.addressLine}
                 </option>
               ))}
               <option value={NEW_ADDRESS_VALUE}>Enter a new address…</option>
@@ -287,7 +289,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
           </div>
         ) : null}
 
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="button"
           onClick={handleUseCurrentLocation}
           disabled={locating}
@@ -295,7 +297,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
         >
           {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
           {locating ? "Locating…" : "Use my current location"}
-        </button>
+        </Button>
         {locationError ? <p className="text-sm text-red-600">{locationError}</p> : null}
 
         <AddressMapPicker position={coords} defaultParish={parish} onPositionChange={handleMapPositionChange} />
@@ -304,7 +306,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
           <label htmlFor="addressLine" className="mb-1 block text-sm font-medium text-ink-soft">
             Address details
           </label>
-          <input
+          <Input
             id="addressLine"
             name="addressLine"
             type="text"
@@ -336,17 +338,17 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
             ))}
           </select>
         </div>
-        {coords ? <input type="hidden" name="latitude" value={coords.lat} /> : null}
-        {coords ? <input type="hidden" name="longitude" value={coords.lng} /> : null}
+        {coords ? <Input type="hidden" name="latitude" value={coords.lat} /> : null}
+        {coords ? <Input type="hidden" name="longitude" value={coords.lng} /> : null}
 
         {stepError ? <p className="text-sm text-red-600">{stepError}</p> : null}
         <div className="flex gap-3">
-          <button type="button" onClick={() => setStep(1)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
+          <Button variant="unstyled" size="unstyled" type="button" onClick={() => setStep(1)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
             Back
-          </button>
-          <button type="button" onClick={handleContinue} className="flex-1 rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700">
+          </Button>
+          <Button variant="unstyled" size="unstyled" type="button" onClick={handleContinue} className="flex-1 rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700">
             Continue
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -360,7 +362,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
                 availability === option.value ? "border-brand-green-500 bg-brand-green-100 text-brand-green-700" : "border-hairline-strong text-ink-soft hover:bg-panel-muted"
               }`}
             >
-              <input
+              <Input
                 type="radio"
                 name="availability"
                 value={option.value}
@@ -374,7 +376,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
         </div>
 
         {availability === "SCHEDULE_LATER" ? (
-          <input
+          <Input
             type="datetime-local"
             name="scheduledDate"
             value={scheduledDateInput}
@@ -386,12 +388,12 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
 
         {stepError ? <p className="text-sm text-red-600">{stepError}</p> : null}
         <div className="flex gap-3">
-          <button type="button" onClick={() => setStep(2)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
+          <Button variant="unstyled" size="unstyled" type="button" onClick={() => setStep(2)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
             Back
-          </button>
-          <button type="button" onClick={handleContinue} className="flex-1 rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700">
+          </Button>
+          <Button variant="unstyled" size="unstyled" type="button" onClick={handleContinue} className="flex-1 rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700">
             Continue
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -409,7 +411,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
                 <span className="font-medium text-ink">{option.label}</span>
                 <span className="block text-xs text-ink-faint">{option.hint}</span>
               </span>
-              <input
+              <Input
                 type="radio"
                 name="budgetTier"
                 value={option.value}
@@ -421,7 +423,7 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
         </div>
 
         {budgetTier === "CUSTOM" ? (
-          <input
+          <Input
             type="number"
             name="customBudgetAmount"
             value={customBudgetAmount}
@@ -434,44 +436,44 @@ export function RequestWizard({ categories, savedAddresses, defaultParish, initi
 
         {stepError ? <p className="text-sm text-red-600">{stepError}</p> : null}
         <div className="flex gap-3">
-          <button type="button" onClick={() => setStep(3)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
+          <Button variant="unstyled" size="unstyled" type="button" onClick={() => setStep(3)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
             Back
-          </button>
-          <button type="button" onClick={handleContinue} className="flex-1 rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700">
+          </Button>
+          <Button variant="unstyled" size="unstyled" type="button" onClick={handleContinue} className="flex-1 rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700">
             Continue
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Step 5: Confirm */}
       <div className={step === 5 ? "flex flex-col gap-4" : "hidden"}>
         <div className="divide-y divide-hairline rounded-xl border border-hairline">
-          <ReviewRow label="Service" value={selectedCategory?.name ?? "—"} />
-          <ReviewRow label="Details" value={description || "—"} multiline />
-          <ReviewRow label="Address" value={addressLine ? `${addressLine}, ${parish.replace(/_/g, " ")}` : "—"} />
-          <ReviewRow label="Availability" value={AVAILABILITY_OPTIONS.find((option) => option.value === availability)?.label ?? "—"} />
-          <ReviewRow label="Budget" value={BUDGET_OPTIONS.find((option) => option.value === budgetTier)?.label ?? "—"} />
+          <ReviewRow label="Service" value={selectedCategory?.name ?? "-"} />
+          <ReviewRow label="Details" value={description || "-"} multiline />
+          <ReviewRow label="Address" value={addressLine ? `${addressLine}, ${parish.replace(/_/g, " ")}` : "-"} />
+          <ReviewRow label="Availability" value={AVAILABILITY_OPTIONS.find((option) => option.value === availability)?.label ?? "-"} />
+          <ReviewRow label="Budget" value={BUDGET_OPTIONS.find((option) => option.value === budgetTier)?.label ?? "-"} />
           <ReviewRow label="Photos" value={photoNames.length > 0 ? photoNames.join(", ") : "None attached"} />
         </div>
 
         <div className="rounded-xl border border-brand-green-100 bg-brand-green-100/40 p-3 text-sm text-ink-soft">
-          We&apos;ll match you with the best available pro automatically — no charge until a 20% deposit is due once
+          We&apos;ll match you with the best available pro automatically. No charge until a 20% deposit is due once
           they&apos;re assigned.
         </div>
 
         {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
 
         <div className="flex gap-3">
-          <button type="button" onClick={() => setStep(4)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
+          <Button variant="unstyled" size="unstyled" type="button" onClick={() => setStep(4)} className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle">
             Back
-          </button>
-          <button
+          </Button>
+          <Button variant="unstyled" size="unstyled"
             type="submit"
             disabled={isPending}
             className="flex-1 rounded-lg bg-brand-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700 disabled:opacity-50"
           >
             {isPending ? "Matching…" : "Find me a pro"}
-          </button>
+          </Button>
         </div>
       </div>
     </form>

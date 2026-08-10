@@ -25,7 +25,7 @@ export default function RootError({ error, reset }: ErrorPageProps) {
     <ErrorState
       icon={AlertTriangle}
       title="Something went wrong"
-      description="We hit a snag loading this page. Your account and data are safe — please try again."
+      description="We hit a snag loading this page. Your account and data are safe. Please try again."
       reference={reference}
       actions={[
         { label: "Try again", onClick: reset },

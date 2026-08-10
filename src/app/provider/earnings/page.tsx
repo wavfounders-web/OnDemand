@@ -82,7 +82,7 @@ export default async function ProviderEarningsPage() {
       </div>
 
       <div className="rounded-2xl border border-hairline bg-panel p-5">
-        <h2 className="mb-4 text-sm font-semibold text-ink">Earnings — last {CHART_DAYS} days</h2>
+        <h2 className="mb-4 text-sm font-semibold text-ink">Earnings: last {CHART_DAYS} days</h2>
         <BarChart data={earningsChartData} formatValue={(value) => `J$${value.toLocaleString()}`} />
       </div>
 
@@ -98,7 +98,7 @@ export default async function ProviderEarningsPage() {
               <div key={payment.id} className="flex items-center justify-between p-4">
                 <div>
                   <p className="text-sm font-medium text-ink">
-                    {payment.type === "DEPOSIT" ? "Deposit" : "Final payment"} — {payment.booking.category.name}
+                    {payment.type === "DEPOSIT" ? "Deposit" : "Final payment"} · {payment.booking.category.name}
                   </p>
                   <p className="text-xs text-ink-faint">
                     {payment.createdAt.toLocaleString("en-JM", { dateStyle: "medium", timeStyle: "short" })}

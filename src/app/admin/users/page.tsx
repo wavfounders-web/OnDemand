@@ -77,12 +77,12 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
                     ) : null}
                   </div>
                 </td>
-                <td className="px-4 py-3 text-ink-faint">{user.providerProfile?.strikeCount ?? "—"}</td>
+                <td className="px-4 py-3 text-ink-faint">{user.providerProfile?.strikeCount ?? "-"}</td>
                 <td className="px-4 py-3">
                   {user.providerProfile ? (
                     <SuspendToggle providerId={user.providerProfile.id} suspended={user.providerProfile.suspended} />
                   ) : (
-                    "—"
+                    "-"
                   )}
                 </td>
               </tr>

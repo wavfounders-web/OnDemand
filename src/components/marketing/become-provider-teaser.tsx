@@ -7,7 +7,7 @@ import { ImmersiveSection } from "./immersive-section";
 
 const BULLETS = [
   "Set your own schedule and prices",
-  "No listing fees — keep what you earn",
+  "No listing fees, keep what you earn",
   "Get paid weekly, straight to your bank account",
 ];
 

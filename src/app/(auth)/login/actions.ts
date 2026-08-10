@@ -32,7 +32,7 @@ export async function requestMagicLinkAction(
     return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address." };
   }
 
-  if (isRateLimited(`magic-link:${parsed.data}`, MAGIC_LINK_MAX_ATTEMPTS, MAGIC_LINK_WINDOW_MS)) {
+  if (await isRateLimited(`magic-link:${parsed.data}`, MAGIC_LINK_MAX_ATTEMPTS, MAGIC_LINK_WINDOW_MS)) {
     return { error: "Too many sign-in attempts for this email. Please try again in a few minutes." };
   }
 

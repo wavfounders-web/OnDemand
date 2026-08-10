@@ -21,7 +21,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "OnDemand — Trusted trades, on demand",
+  title: "OnDemand: Trusted trades, on demand",
   description:
     "Book verified plumbers, electricians, masons, and more across Kingston & St. Andrew.",
 };

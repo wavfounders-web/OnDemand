@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 
+import { Input } from "@/components/ui/input";
 interface BeforeAfterSliderProps {
   beforeUrl: string;
   afterUrl: string;
@@ -27,7 +28,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl }: BeforeAfterSliderProp
 
       <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-panel shadow" style={{ left: `${position}%` }} />
 
-      <input
+      <Input
         type="range"
         min={0}
         max={100}

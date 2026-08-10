@@ -7,6 +7,7 @@ import { Menu, X, ArrowLeftRight } from "lucide-react";
 import { SignOutButton } from "./sign-out-button";
 import { Avatar } from "./avatar";
 
+import { Button } from "@/components/ui/button";
 export interface NavItem {
   label: string;
   href: string;
@@ -45,7 +46,7 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
       <div className="px-6 py-6">
         <Link
           href="/"
-          className="font-display bg-gradient-to-r from-brand-blue-600 to-brand-green-600 bg-clip-text text-lg font-semibold tracking-tight text-transparent"
+          className="font-display text-lg font-semibold tracking-tight text-brand-blue-600"
         >
           OnDemand
         </Link>
@@ -102,26 +103,32 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
 
   return (
     <div className="flex min-h-screen flex-1">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <aside className="hidden w-64 shrink-0 border-r border-hairline/70 bg-panel/85 backdrop-blur-xl md:block">
         {sidebar}
       </aside>
 
       {mobileOpen ? (
-        <div className="fixed inset-0 z-40 md:hidden">
+        <div className="fixed inset-0 z-[1100] md:hidden">
           <div
             className="absolute inset-0 bg-black/30"
             onClick={() => setMobileOpen(false)}
             aria-hidden
           />
           <aside className="absolute inset-y-0 left-0 w-64 bg-panel/95 shadow-xl backdrop-blur-xl">
-            <button
+            <Button variant="unstyled" size="unstyled"
               type="button"
               onClick={() => setMobileOpen(false)}
               className="absolute right-3 top-3 rounded-lg p-1.5 text-ink-faint hover:bg-panel-subtle hover:text-ink-soft"
               aria-label="Close menu"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
             {sidebar}
           </aside>
         </div>
@@ -131,20 +138,20 @@ export function AppShell({ role, navItems, userName, userPhotoUrl, roleSwitch, c
         <header className="flex flex-col border-b border-hairline/70 bg-panel/85 backdrop-blur-xl md:hidden">
           <div className="h-1 w-full bg-gradient-to-r from-brand-blue-500 via-brand-blue-400 to-brand-green-500" />
           <div className="flex items-center justify-between px-4 py-3">
-            <span className="font-display bg-gradient-to-r from-brand-blue-600 to-brand-green-600 bg-clip-text text-lg font-semibold tracking-tight text-transparent">
+            <span className="font-display text-lg font-semibold tracking-tight text-brand-blue-600">
               OnDemand
             </span>
-            <button
+            <Button variant="unstyled" size="unstyled"
               type="button"
               onClick={() => setMobileOpen(true)}
               className="rounded-lg p-2 text-ink-soft hover:bg-panel-subtle"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

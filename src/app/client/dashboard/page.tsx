@@ -7,6 +7,7 @@ import { expireStaleRequests } from "@/lib/services/booking";
 import { expireStaleDispatches } from "@/lib/services/dispatch";
 import { BOOKING_STATUS_LABELS, bookingStatusColor } from "@/lib/booking-constants";
 
+import { Input } from "@/components/ui/input";
 const EXAMPLE_CHIPS = [
   "Need an electrician",
   "Need a plumber",
@@ -56,11 +57,11 @@ export default async function ClientHomePage() {
       <form action="/client/request" method="GET" className="mb-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" />
-          <input
+          <Input
             type="text"
             name="description"
             placeholder='e.g. "I need someone to fix my leaking pipe"'
-            className="w-full rounded-full border border-hairline-strong bg-panel py-4 pl-12 pr-4 text-base shadow-sm transition focus:border-brand-green-500 focus:outline-none"
+            className="w-full rounded-full border border-hairline-strong bg-panel py-4 pl-12 pr-4 text-base shadow-sm transition focus:border-brand-green-500"
           />
         </div>
       </form>
@@ -129,7 +130,7 @@ export default async function ClientHomePage() {
         </div>
         {savedAddresses.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-hairline-strong bg-panel p-4 text-sm text-ink-faint">
-            No saved addresses yet — add one from your profile to speed up requests.
+            No saved addresses yet. Add one from your profile to speed up requests.
           </p>
         ) : (
           <div className="divide-y divide-hairline rounded-2xl border border-hairline bg-panel">

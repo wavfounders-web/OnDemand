@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { addAddressAction, type FormActionState } from "./actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const PARISHES = [
   "KINGSTON",
   "ST_ANDREW",
@@ -33,7 +35,7 @@ export function AddAddressForm() {
           <label htmlFor="label" className="mb-1 block text-sm font-medium text-ink-soft">
             Label
           </label>
-          <input
+          <Input
             id="label"
             name="label"
             type="text"
@@ -58,7 +60,7 @@ export function AddAddressForm() {
           <label htmlFor="addressLine" className="mb-1 block text-sm font-medium text-ink-soft">
             Address
           </label>
-          <input
+          <Input
             id="addressLine"
             name="addressLine"
             type="text"
@@ -69,17 +71,17 @@ export function AddAddressForm() {
         </div>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
-        <input type="checkbox" name="isPrimary" className="rounded border-hairline-strong" />
+        <Input type="checkbox" name="isPrimary" className="rounded border-hairline-strong" />
         Set as primary address
       </label>
       {state.error ? <p className="mt-2 text-sm text-red-600">{state.error}</p> : null}
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="submit"
         disabled={isPending}
         className="mt-3 rounded-lg bg-brand-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-green-700 disabled:opacity-50"
       >
         {isPending ? "Saving…" : "Save address"}
-      </button>
+      </Button>
     </form>
   );
 }

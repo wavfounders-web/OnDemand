@@ -28,7 +28,7 @@ export default async function ProviderRequestsPage() {
         description={
           requests.length === 0
             ? "Nothing pending"
-            : `${requests.length} job${requests.length === 1 ? "" : "s"} matched to you — respond before the offer moves on`
+            : `${requests.length} job${requests.length === 1 ? "" : "s"} matched to you, respond before the offer moves on`
         }
       />
 
@@ -44,7 +44,7 @@ export default async function ProviderRequestsPage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium text-ink">
-                      {request.category.name} — {request.client.name}
+                      {request.category.name} · {request.client.name}
                     </p>
                     {request.expiresAt ? <OfferCountdown expiresAt={request.expiresAt.toISOString()} /> : null}
                   </div>

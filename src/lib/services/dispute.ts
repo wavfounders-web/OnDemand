@@ -17,7 +17,7 @@ export interface RaiseDisputeInput {
 const DISPUTABLE_STATUSES: BookingStatus[] = ["COMPLETED", "FINAL_PAID", "CLOSED"];
 
 export async function raiseDispute(input: RaiseDisputeInput) {
-  if (isRateLimited(`raise-dispute:${input.raisedById}`, DISPUTE_MAX_ATTEMPTS, DISPUTE_WINDOW_MS)) {
+  if (await isRateLimited(`raise-dispute:${input.raisedById}`, DISPUTE_MAX_ATTEMPTS, DISPUTE_WINDOW_MS)) {
     throw new BookingError("Too many disputes raised recently. Please try again later.");
   }
 

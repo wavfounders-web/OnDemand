@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSignedUrl, STORAGE_BUCKETS } from "@/lib/services/storage";
 import { maskAccountNumber } from "@/lib/mask";
+import { decryptField } from "@/lib/encryption";
 import { PageHeader } from "@/components/shared/page-header";
 import { Avatar } from "@/components/shared/avatar";
 import { Expandable } from "@/components/shared/expandable";
@@ -145,20 +146,20 @@ export default async function AdminVerificationPage() {
                   <div className="grid grid-cols-2 gap-3 rounded-xl border border-hairline bg-panel-muted p-3 text-sm sm:grid-cols-4">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Age</p>
-                      <p className="text-ink">{provider.dateOfBirth ? `${calculateAge(provider.dateOfBirth)} yrs` : "—"}</p>
+                      <p className="text-ink">{provider.dateOfBirth ? `${calculateAge(provider.dateOfBirth)} yrs` : "-"}</p>
                     </div>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">TRN</p>
-                      <p className="text-ink">{provider.trn ?? "—"}</p>
+                      <p className="text-ink">{provider.trn ? decryptField(provider.trn) : "-"}</p>
                     </div>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Bank</p>
-                      <p className="text-ink">{provider.bankName ?? "—"}</p>
+                      <p className="text-ink">{provider.bankName ?? "-"}</p>
                     </div>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Account</p>
                       <p className="text-ink">
-                        {provider.bankAccountNumber ? maskAccountNumber(provider.bankAccountNumber) : "—"}
+                        {provider.bankAccountNumber ? maskAccountNumber(decryptField(provider.bankAccountNumber)) : "-"}
                       </p>
                     </div>
                   </div>

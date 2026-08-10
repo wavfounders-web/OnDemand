@@ -15,6 +15,9 @@ const SCRIPT_SRC =
     ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
     : "script-src 'self' 'unsafe-inline'";
 
+// Checkout is a server-side PayPal Orders v2 flow (src/lib/paypal.ts) that redirects
+// the browser to PayPal's own approve URL -- no PayPal SDK, script, or iframe is ever
+// embedded on our pages, so no payment-processor domain needs a CSP allowance here.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   SCRIPT_SRC,

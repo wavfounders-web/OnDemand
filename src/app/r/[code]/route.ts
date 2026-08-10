@@ -1,10 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { REFERRAL_COOKIE_NAME, REFERRAL_COOKIE_MAX_AGE_SECONDS } from "@/lib/referral-cookie";
+import { isRateLimited, getClientIp } from "@/lib/rate-limit";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
 }
+
+const REFERRAL_LOOKUP_MAX_ATTEMPTS = 20;
+const REFERRAL_LOOKUP_WINDOW_MS = 60 * 60 * 1000;
 
 /**
  * A referral link (platform.com/r/CODE) sets a short-lived cookie and redirects
@@ -14,6 +18,11 @@ interface RouteContext {
  */
 export async function GET(request: NextRequest, { params }: RouteContext) {
   const { code } = await params;
+
+  if (await isRateLimited(`referral-lookup:${getClientIp(request)}`, REFERRAL_LOOKUP_MAX_ATTEMPTS, REFERRAL_LOOKUP_WINDOW_MS)) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
   const referrer = await prisma.user.findUnique({ where: { referralCode: code }, select: { id: true } });
 
   const response = NextResponse.redirect(new URL("/login", request.url));

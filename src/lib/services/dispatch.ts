@@ -39,7 +39,7 @@ export interface CreateDispatchedBookingInput {
 }
 
 export async function createDispatchedBooking(input: CreateDispatchedBookingInput) {
-  if (isRateLimited(`create-booking:${input.clientId}`, BOOKING_REQUEST_MAX_ATTEMPTS, BOOKING_REQUEST_WINDOW_MS)) {
+  if (await isRateLimited(`create-booking:${input.clientId}`, BOOKING_REQUEST_MAX_ATTEMPTS, BOOKING_REQUEST_WINDOW_MS)) {
     throw new BookingError("Too many requests submitted recently. Please try again later.");
   }
 

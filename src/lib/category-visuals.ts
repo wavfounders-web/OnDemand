@@ -10,7 +10,7 @@ export interface CategoryVisual {
 export const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
   Plumbing: {
     icon: Wrench,
-    description: "Leak repairs, pipe installs, and drainage — fixed right the first time.",
+    description: "Leak repairs, pipe installs, and drainage, fixed right the first time.",
     photo: "https://images.unsplash.com/photo-1676210133055-eab6ef033ce3?q=80&w=1200&auto=format&fit=crop",
   },
   Electrical: {

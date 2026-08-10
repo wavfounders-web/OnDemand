@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalDraftNotice } from "@/components/shared/legal-draft-notice";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — OnDemand",
+  title: "OnDemand Privacy Policy",
 };
 
 export default function PrivacyPolicyPage() {
@@ -43,7 +43,7 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Provider verification documents:</strong> a government-issued ID and either a
               certification (e.g., HEART/NSTA) or a portfolio of past work, submitted by anyone
-              applying to become a Provider. These are stored with restricted access — visible only
+              applying to become a Provider. These are stored with restricted access, visible only
               to you and OnDemand Admin staff reviewing your application.
             </li>
             <li>
@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">3. How we use it</h2>
           <p>We use your information to:</p>
           <ul className="ml-5 mt-2 list-disc space-y-1">
-            <li>Operate the booking marketplace — matching Clients with Providers, and processing requests, payments, and reviews.</li>
+            <li>Operate the booking marketplace: matching Clients with Providers, and processing requests, payments, and reviews.</li>
             <li>Verify Provider identity and qualifications before they can appear in client searches.</li>
             <li>Send transactional notifications (booking status, payment confirmations).</li>
             <li>Investigate and resolve disputes between Clients and Providers.</li>

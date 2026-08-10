@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { ProfileForm } from "./profile-form";
 import { becomeProviderAction } from "./actions";
 
+import { Button } from "@/components/ui/button";
 export default async function ClientProfilePage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
@@ -56,12 +57,12 @@ export default async function ClientProfilePage() {
             need to submit ID and certification/portfolio for verification before going live.
           </p>
           <form action={becomeProviderAction} className="mt-4">
-            <button
+            <Button variant="unstyled" size="unstyled"
               type="submit"
               className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800"
             >
               Become a Provider
-            </button>
+            </Button>
           </form>
         </div>
       ) : null}

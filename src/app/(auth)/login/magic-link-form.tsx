@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { requestMagicLinkAction, type LoginActionState } from "./actions";
 
 const initialState: LoginActionState = {};
@@ -21,22 +23,18 @@ export function MagicLinkForm() {
       <label htmlFor="email" className="text-sm font-medium text-ink-soft">
         Email address
       </label>
-      <input
+      <Input
         id="email"
         name="email"
         type="email"
         required
         placeholder="you@example.com"
-        className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm focus:border-brand-blue-600 focus:outline-none focus:ring-1 focus:ring-brand-blue-600"
+        className="rounded-lg border border-hairline-strong px-4 py-2.5 text-sm focus:border-brand-blue-600"
       />
       {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
-      >
+      <Button type="submit" disabled={isPending}>
         {isPending ? "Sending…" : "Send sign-in link"}
-      </button>
+      </Button>
     </form>
   );
 }

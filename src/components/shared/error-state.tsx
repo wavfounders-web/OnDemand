@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 interface ErrorStateAction {
   label: string;
   href?: string;
@@ -40,14 +41,14 @@ export function ErrorState({ icon: Icon, title, description, reference, actions 
                 {action.label}
               </Link>
             ) : (
-              <button
+              <Button variant="unstyled" size="unstyled"
                 key={action.label}
                 type="button"
                 onClick={action.onClick}
                 className="rounded-lg border border-hairline-strong px-5 py-2.5 text-sm font-medium text-ink-soft transition hover:bg-panel-subtle"
               >
                 {action.label}
-              </button>
+              </Button>
             )
           )}
         </div>

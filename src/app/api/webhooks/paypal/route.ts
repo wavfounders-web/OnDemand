@@ -49,7 +49,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (metadata) {
       const booking = await prisma.booking.findUnique({ where: { id: metadata.bookingId } });
-      if (booking) {
+      if (booking && booking.clientId === metadata.clientId) {
         try {
           if (metadata.paymentType === "DEPOSIT" && !booking.depositPaid) {
             await markDepositPaidAndConfirm(metadata.bookingId, resource.id);

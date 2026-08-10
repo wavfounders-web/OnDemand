@@ -3,6 +3,7 @@
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { PARISH_COORDINATES } from "@/lib/parish-coordinates";
+import { MAP_COLORS } from "@/lib/map-colors";
 
 interface ParishActivityMapProps {
   data: { parish: string; value: number }[];
@@ -44,8 +45,8 @@ export function ParishActivityMap({ data, valueLabel, className = "" }: ParishAc
             center={position}
             radius={radius}
             pathOptions={{
-              color: "#1d4ed8",
-              fillColor: "#2563eb",
+              color: MAP_COLORS.brandBlue600,
+              fillColor: MAP_COLORS.brandBlue500,
               fillOpacity: value === 0 ? 0.12 : 0.5,
               weight: 1.5,
             }}

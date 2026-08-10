@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 interface ChatMessage {
   id: string;
   senderId: string;
@@ -101,20 +103,20 @@ export function BookingChat({ bookingId, currentUserId }: { bookingId: string; c
         <div ref={listEndRef} />
       </div>
       <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-hairline p-3">
-        <input
+        <Input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Type a message…"
-          className="flex-1 rounded-lg border border-hairline-strong px-3 py-2 text-sm focus:border-brand-green-600 focus:outline-none"
+          className="flex-1 rounded-lg border border-hairline-strong px-3 py-2 text-sm focus:border-brand-green-600"
         />
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="submit"
           disabled={isSending || !draft.trim()}
           className="rounded-lg bg-neutral-900 p-2.5 text-white transition hover:bg-neutral-800 disabled:opacity-40"
           aria-label="Send message"
         >
           <Send className="h-4 w-4" />
-        </button>
+        </Button>
       </form>
     </div>
   );

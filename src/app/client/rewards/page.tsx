@@ -88,7 +88,7 @@ export default async function ClientRewardsPage() {
       <div className="rounded-2xl border border-hairline bg-panel p-6">
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-faint">Recent activity</h2>
         {recentActivity.length === 0 ? (
-          <p className="text-sm text-ink-faint">No XP activity yet — book a service to start earning.</p>
+          <p className="text-sm text-ink-faint">No XP activity yet. Book a service to start earning.</p>
         ) : (
           <ul className="divide-y divide-hairline">
             {recentActivity.map((entry) => (

@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { updatePlatformConfigAction, type FormActionState } from "@/app/admin/actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const initialState: FormActionState = {};
 
 interface ConfigFormProps {
@@ -32,7 +34,7 @@ function NumberField({ id, label, defaultValue, min = 0, max, step }: { id: stri
       <label htmlFor={id} className="mb-1 block text-xs font-medium text-ink-soft">
         {label}
       </label>
-      <input
+      <Input
         id={id}
         name={id}
         type="number"
@@ -113,13 +115,13 @@ export function ConfigForm({ defaults }: ConfigFormProps) {
       {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-emerald-600">Saved.</p> : null}
 
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="submit"
         disabled={isPending}
         className="rounded-lg bg-brand-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700 disabled:opacity-50"
       >
         {isPending ? "Saving…" : "Save settings"}
-      </button>
+      </Button>
     </form>
   );
 }
