@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Calendar, Banknote, Receipt } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -15,6 +16,7 @@ import { LeaveReviewForm } from "@/components/client/leave-review-form";
 import { RaiseDisputeForm } from "@/components/client/raise-dispute-form";
 import { payDepositAction, payFinalAction } from "./actions";
 
+import { Button } from "@/components/ui/button";
 interface BookingDetailPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ session_id?: string }>;
@@ -140,8 +142,9 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
         ) : booking.photos.length > 0 ? (
           <div className="mt-4 flex flex-wrap gap-2">
             {booking.photos.map((url) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={url} src={url} alt="Job reference" className="h-20 w-20 rounded-lg object-cover" />
+              <div key={url} className="relative h-20 w-20 overflow-hidden rounded-lg">
+                <Image src={url} alt="Job reference" fill sizes="80px" className="object-cover" />
+              </div>
             ))}
           </div>
         ) : null}
@@ -149,23 +152,23 @@ export default async function BookingDetailPage({ params, searchParams }: Bookin
         <div className="mt-6 flex flex-wrap gap-3">
           {booking.status === "ACCEPTED" && !booking.depositPaid ? (
             <form action={payDeposit}>
-              <button
+              <Button variant="unstyled" size="unstyled"
                 type="submit"
                 className="rounded-lg bg-brand-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700"
               >
-                Pay 20% deposit — J${Number(booking.depositAmount).toLocaleString()}
-              </button>
+                Pay 20% deposit: J${Number(booking.depositAmount).toLocaleString()}
+              </Button>
             </form>
           ) : null}
 
           {booking.status === "COMPLETED" && !booking.finalPaid ? (
             <form action={payFinal}>
-              <button
+              <Button variant="unstyled" size="unstyled"
                 type="submit"
                 className="rounded-lg bg-brand-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-700"
               >
-                Pay final balance — J${Number(booking.finalAmount).toLocaleString()}
-              </button>
+                Pay final balance: J${Number(booking.finalAmount).toLocaleString()}
+              </Button>
             </form>
           ) : null}
 

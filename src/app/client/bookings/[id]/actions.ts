@@ -97,7 +97,7 @@ export async function raiseDisputeAction(
 
   const photos: string[] = [];
   for (const file of photoFiles.slice(0, 4)) {
-    const validationError = validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS);
+    const validationError = await validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS);
     if (validationError) return { error: validationError };
     try {
       const path = buildStoragePath(clientId, "dispute", file);

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { decryptField } from "@/lib/encryption";
 import { Avatar } from "@/components/shared/avatar";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -59,7 +60,7 @@ export default async function ProviderProfilePage() {
         <VerificationForm
           status={provider.verificationStatus}
           defaultDateOfBirth={provider.dateOfBirth ? provider.dateOfBirth.toISOString().slice(0, 10) : undefined}
-          defaultTrn={provider.trn ?? undefined}
+          defaultTrn={provider.trn ? decryptField(provider.trn) : undefined}
           defaultBankName={provider.bankName ?? undefined}
           defaultBankAccountHolderName={provider.bankAccountHolderName ?? undefined}
         />

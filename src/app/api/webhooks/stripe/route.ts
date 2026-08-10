@@ -27,11 +27,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     const session = event.data.object;
     const bookingId = session.metadata?.bookingId;
     const paymentType = session.metadata?.paymentType;
+    const sessionClientId = session.metadata?.clientId;
     const transactionRef = typeof session.payment_intent === "string" ? session.payment_intent : session.id;
 
     if (bookingId && paymentType) {
       const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
-      if (booking) {
+      if (booking && booking.clientId === sessionClientId) {
         try {
           if (paymentType === "DEPOSIT" && !booking.depositPaid) {
             await markDepositPaidAndConfirm(bookingId, transactionRef);

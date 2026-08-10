@@ -67,7 +67,7 @@ export async function createDispatchRequestAction(
 
   const photos: string[] = [];
   for (const file of photoFiles.slice(0, 5)) {
-    if (validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS)) continue;
+    if (await validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS)) continue;
     try {
       const path = buildStoragePath(session.user.id, "photo", file);
       const url = await uploadPublicFile(STORAGE_BUCKETS.bookingPhotos, path, file);

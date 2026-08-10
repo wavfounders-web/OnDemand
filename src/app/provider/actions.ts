@@ -71,7 +71,7 @@ export async function completeJobWithPhotosAction(
 
   const afterPhotos: string[] = [];
   for (const file of photoFiles.slice(0, 5)) {
-    const validationError = validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS);
+    const validationError = await validateUploadedFile(file, IMAGE_UPLOAD_OPTIONS);
     if (validationError) return { error: validationError };
     try {
       const path = buildStoragePath(providerId, "after", file);

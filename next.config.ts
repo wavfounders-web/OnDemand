@@ -12,16 +12,21 @@ import type { NextConfig } from "next";
 // the production script-src stays free of it.
 const SCRIPT_SRC =
   process.env.NODE_ENV === "development"
-    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-    : "script-src 'self' 'unsafe-inline'";
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com"
+    : "script-src 'self' 'unsafe-inline' https://js.stripe.com";
 
+// The saved-card form (src/app/client/profile/payment-methods/add-card-form.tsx)
+// embeds Stripe's PaymentElement, which injects its own <script> and renders its
+// card fields in a same-origin-restricted iframe from js.stripe.com -- without
+// these allowances that form is CSP-blocked outright, not just missing hardening.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   SCRIPT_SRC,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://images.unsplash.com https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co",
+  "connect-src 'self' https://*.supabase.co https://api.stripe.com",
+  "frame-src https://js.stripe.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",
