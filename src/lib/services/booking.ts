@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { stripe } from "@/lib/stripe";
+import { refundCapture } from "@/lib/paypal";
 import { sendEmailNotification, sendSmsNotificationStub } from "@/lib/services/notifications";
 import { computeDepositSplit, REQUEST_EXPIRY_HOURS, STRIKE_LIMIT } from "@/lib/booking-constants";
 import { logger } from "@/lib/logger";
@@ -237,9 +237,9 @@ async function refundDeposit(bookingId: string): Promise<void> {
   if (!deposit?.transactionRef) return;
 
   try {
-    await stripe.refunds.create({ payment_intent: deposit.transactionRef });
+    await refundCapture(deposit.transactionRef);
   } catch (error: unknown) {
-    logger.error(`Stripe refund failed for booking ${bookingId}`, error);
+    logger.error(`PayPal refund failed for booking ${bookingId}`, error);
   }
 
   await prisma.payment.create({

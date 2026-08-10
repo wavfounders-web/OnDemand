@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
@@ -36,7 +37,6 @@
     "react-dom": "19.2.8",
     "react-leaflet": "^5.0.0",
     "resend": "^6.18.1",
-    "stripe": "^22.4.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

@@ -23,7 +23,7 @@ export default function RefundPolicyPage() {
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">How payment works</h2>
           <p>
             Every booking is split into a 20% deposit, paid once a Provider accepts your request,
-            and an 80% final payment, due when the job is completed. Both are charged via Stripe.
+            and an 80% final payment, due when the job is completed. Both are charged via PayPal.
           </p>
         </section>
 
@@ -66,7 +66,7 @@ export default function RefundPolicyPage() {
         <section>
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">Refund timing</h2>
           <p>
-            Approved refunds are issued to your original payment method through Stripe and
+            Approved refunds are issued to your original payment method through PayPal and
             typically appear within 5–10 business days, depending on your card issuer.
           </p>
         </section>

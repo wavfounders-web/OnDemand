@@ -47,8 +47,8 @@ export default function PrivacyPolicyPage() {
               to you and OnDemand Admin staff reviewing your application.
             </li>
             <li>
-              <strong>Payment information:</strong> card payments are processed directly by Stripe.
-              We never receive or store your full card number, only the amount, status, and a
+              <strong>Payment information:</strong> card payments are processed directly by PayPal.
+              We never receive or store your full card number — only the amount, status, and a
               transaction reference.
             </li>
             <li>
@@ -79,9 +79,9 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">4. Who we share it with</h2>
           <ul className="ml-5 list-disc space-y-2">
-            <li><strong>The other party on a booking</strong>: a Provider sees your job address and description only after accepting; a Client sees the Provider&apos;s public profile.</li>
-            <li><strong>Stripe</strong>: processes card payments and payouts on our behalf.</li>
-            <li><strong>Our infrastructure providers</strong>: database hosting, file storage, and email delivery, acting strictly as data processors under our instructions.</li>
+            <li><strong>The other party on a booking</strong> — a Provider sees your job address and description only after accepting; a Client sees the Provider&apos;s public profile.</li>
+            <li><strong>PayPal</strong> — processes card payments and payouts on our behalf.</li>
+            <li><strong>Our infrastructure providers</strong> — database hosting, file storage, and email delivery, acting strictly as data processors under our instructions.</li>
             <li><strong>Law enforcement or regulators</strong>, where required by Jamaican law.</li>
           </ul>
           <p className="mt-2">We do not sell personal data to third parties.</p>
@@ -110,8 +110,8 @@ export default function PrivacyPolicyPage() {
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">7. Security</h2>
           <p>
             All traffic to OnDemand is encrypted over HTTPS. Card details are entered directly into
-            Stripe&apos;s secure payment form and never touch our servers. Verification documents
-            are stored in access-restricted storage. Passwords are never used for login. Accounts
+            PayPal&apos;s secure payment page and never touch our servers. Verification documents
+            are stored in access-restricted storage. Passwords are never used for login — accounts
             are secured via one-time email sign-in links.
           </p>
         </section>

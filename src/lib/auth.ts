@@ -30,9 +30,22 @@ const PASSWORD_LOGIN_WINDOW_MS = 15 * 60 * 1000;
  */
 const isDemoModeEnabled = process.env.DEMO_MODE === "true" && process.env.VERCEL_ENV !== "production";
 
+const prismaAdapter = PrismaAdapter(prisma);
+
 export const { handlers, auth, signIn, signOut, unstable_update: updateSession } = NextAuth({
   ...authConfig,
-  adapter: PrismaAdapter(prisma),
+  adapter: {
+    ...prismaAdapter,
+    // Magic-link sign-in only ever supplies an email — there's no name yet. The
+    // User.name column is NOT NULL (every other part of the app displays it as a
+    // plain string), so fall back to the local part of the email rather than
+    // relaxing that constraint everywhere else just for this one creation path.
+    createUser: (data) =>
+      prismaAdapter.createUser!({
+        ...data,
+        name: data.name?.trim() ? data.name : data.email.split("@")[0],
+      }),
+  },
   providers: [
     Resend({
       apiKey: process.env.RESEND_API_KEY,

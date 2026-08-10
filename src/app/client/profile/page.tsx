@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { MapPin, CreditCard, ChevronRight } from "lucide-react";
+import { MapPin, ChevronRight } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/shared/avatar";
@@ -36,13 +36,6 @@ export default async function ClientProfilePage() {
           <span className="flex items-center gap-3 text-sm font-medium text-ink">
             <MapPin className="h-4 w-4 text-brand-green-600" />
             Saved Addresses
-          </span>
-          <ChevronRight className="h-4 w-4 text-ink-faint" />
-        </Link>
-        <Link href="/client/profile/payment-methods" className="flex items-center justify-between p-4 transition hover:bg-panel-muted">
-          <span className="flex items-center gap-3 text-sm font-medium text-ink">
-            <CreditCard className="h-4 w-4 text-brand-green-600" />
-            Payment Methods
           </span>
           <ChevronRight className="h-4 w-4 text-ink-faint" />
         </Link>
