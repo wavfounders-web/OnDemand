@@ -41,7 +41,7 @@ async function createCheckoutSession(
           currency: CHECKOUT_CURRENCY,
           unit_amount: Math.round(Number(amount) * 100),
           product_data: {
-            name: `${paymentType === "DEPOSIT" ? "Deposit" : "Final payment"} — ${booking.category.name} with ${booking.provider.user.name}`,
+            name: `${paymentType === "DEPOSIT" ? "Deposit" : "Final payment"}: ${booking.category.name} with ${booking.provider.user.name}`,
           },
         },
         quantity: 1,

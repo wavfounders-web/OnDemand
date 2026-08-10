@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { createCategoryAction, type FormActionState } from "@/app/admin/actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const initialState: FormActionState = {};
 
 export function NewCategoryForm() {
@@ -14,7 +16,7 @@ export function NewCategoryForm() {
         <label htmlFor="name" className="mb-1 block text-sm font-medium text-ink-soft">
           New category
         </label>
-        <input
+        <Input
           id="name"
           name="name"
           required
@@ -22,13 +24,13 @@ export function NewCategoryForm() {
           className="w-full rounded-lg border border-hairline-strong px-4 py-2.5 text-sm"
         />
       </div>
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="submit"
         disabled={isPending}
         className="rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
       >
         {isPending ? "Adding…" : "Add category"}
-      </button>
+      </Button>
       {state.error ? <p className="w-full text-sm text-red-600">{state.error}</p> : null}
     </form>
   );

@@ -6,6 +6,7 @@ import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { createSetupIntentAction } from "./actions";
 
+import { Button } from "@/components/ui/button";
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise: Promise<Stripe | null> | null = publishableKey ? loadStripe(publishableKey) : null;
 
@@ -23,7 +24,7 @@ export function AddCardForm() {
   if (!publishableKey || !stripePromise) {
     return (
       <p className="rounded-xl border border-dashed border-hairline-strong bg-panel-muted p-4 text-sm text-ink-faint">
-        Card setup isn&apos;t configured yet — add <code className="text-xs">NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> to
+        Card setup isn&apos;t configured yet. Add <code className="text-xs">NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> to
         your environment to enable saving cards.
       </p>
     );
@@ -72,13 +73,13 @@ function CardForm() {
     <form onSubmit={handleSubmit} className="space-y-3">
       <PaymentElement options={{ layout: "tabs" }} />
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="submit"
         disabled={!stripe || isSubmitting}
         className="rounded-lg bg-brand-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-green-700 disabled:opacity-50"
       >
         {isSubmitting ? "Saving…" : "Save card"}
-      </button>
+      </Button>
     </form>
   );
 }

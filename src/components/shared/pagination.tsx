@@ -43,7 +43,7 @@ function PaginationLink({
   children: ReactNode;
 }) {
   const className =
-    "flex h-8 w-8 items-center justify-center rounded-lg border border-hairline transition " +
+    "flex h-10 w-10 items-center justify-center rounded-lg border border-hairline transition " +
     (disabled ? "pointer-events-none text-ink-faint" : "text-ink-soft hover:border-brand-green-400 hover:text-brand-green-600");
 
   if (disabled) {

@@ -8,12 +8,12 @@ const STEPS = [
   {
     icon: Search,
     title: "Describe the job",
-    copy: "Tell us what you need in your own words — we match you with the best available verified pro automatically.",
+    copy: "Tell us what you need in your own words, and we match you with the best available verified pro automatically.",
   },
   {
     icon: HandCoins,
     title: "Book with a small deposit",
-    copy: "Once your matched pro accepts, secure it with a 20% deposit — the rest is due only when the job's done.",
+    copy: "Once your matched pro accepts, secure it with a 20% deposit. The rest is due only when the job's done.",
   },
   {
     icon: CheckCircle2,

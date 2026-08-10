@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { verificationDecisionAction, type FormActionState } from "@/app/admin/actions";
 
+import { Button } from "@/components/ui/button";
 const initialState: FormActionState = {};
 
 export function VerificationDecisionForm({ providerId }: { providerId: string }) {
@@ -20,21 +21,21 @@ export function VerificationDecisionForm({ providerId }: { providerId: string })
     <div className="space-y-2">
       <div className="flex gap-2">
         <form action={approveFormAction}>
-          <button
+          <Button variant="unstyled" size="unstyled"
             type="submit"
             disabled={approvePending}
             className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
           >
             {approvePending ? "Approving…" : "Approve"}
-          </button>
+          </Button>
         </form>
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="button"
           onClick={() => setNotesOpen((value) => !value)}
           className="rounded-lg border border-hairline-strong px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle"
         >
           Reject…
-        </button>
+        </Button>
       </div>
 
       {approveState.error ? <p className="text-sm text-red-600">{approveState.error}</p> : null}
@@ -49,13 +50,13 @@ export function VerificationDecisionForm({ providerId }: { providerId: string })
             className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm"
           />
           {rejectState.error ? <p className="mt-1 text-sm text-red-600">{rejectState.error}</p> : null}
-          <button
+          <Button variant="unstyled" size="unstyled"
             type="submit"
             disabled={rejectPending}
             className="mt-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-50"
           >
             {rejectPending ? "Rejecting…" : "Confirm rejection"}
-          </button>
+          </Button>
         </form>
       ) : null}
     </div>

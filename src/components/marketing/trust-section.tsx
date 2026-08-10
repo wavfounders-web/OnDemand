@@ -13,7 +13,7 @@ const POINTS = [
   {
     icon: Lock,
     title: "Secure payments",
-    copy: "Card payments run through Stripe — your details never touch our servers. Pay a 20% deposit, the rest on completion.",
+    copy: "Card payments run through Stripe, so your details never touch our servers. Pay a 20% deposit, the rest on completion.",
   },
   {
     icon: MessageCircle,

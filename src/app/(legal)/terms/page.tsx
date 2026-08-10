@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalDraftNotice } from "@/components/shared/legal-draft-notice";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — OnDemand",
+  title: "OnDemand Terms of Service",
 };
 
 export default function TermsOfServicePage() {
@@ -34,7 +34,7 @@ export default function TermsOfServicePage() {
             OnDemand is a marketplace that connects Clients seeking trade services with
             independent Providers who offer them. <strong>Providers are independent
             contractors, not employees or agents of OnDemand.</strong> We do not perform,
-            supervise, or guarantee the work itself — we verify Provider identity and
+            supervise, or guarantee the work itself. We verify Provider identity and
             certification/portfolio, facilitate booking and payment, and provide dispute
             resolution support.
           </p>
@@ -93,7 +93,7 @@ export default function TermsOfServicePage() {
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">7. Reviews &amp; disputes</h2>
           <p>
             Clients may leave a rating and review after a job is completed. If something goes
-            wrong — an incomplete job, a no-show, property damage, or a payment discrepancy —
+            wrong (an incomplete job, a no-show, property damage, or a payment discrepancy),
             either party can raise a dispute from the booking page, which is reviewed and resolved
             by OnDemand Admin.
           </p>
@@ -104,7 +104,7 @@ export default function TermsOfServicePage() {
           <p>
             The OnDemand name, branding, and app are our property. Content you submit (reviews,
             messages, photos) remains yours, but you grant us a license to use it to operate the
-            service — for example, showing your review on a Provider&apos;s public profile.
+            service, for example showing your review on a Provider&apos;s public profile.
           </p>
         </section>
 

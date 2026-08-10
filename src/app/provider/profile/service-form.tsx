@@ -4,6 +4,8 @@ import { useActionState, useTransition } from "react";
 import { X } from "lucide-react";
 import { upsertProviderServiceAction, removeProviderServiceAction, type FormActionState } from "./actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 interface ExistingService {
   categoryId: string;
   categoryName: string;
@@ -36,7 +38,7 @@ export function ServiceForm({
                 <p className="font-medium text-ink">{service.categoryName}</p>
                 <p className="text-sm text-ink-faint">J${service.price.toLocaleString()}</p>
               </div>
-              <button
+              <Button variant="unstyled" size="unstyled"
                 type="button"
                 disabled={isRemoving}
                 onClick={() => startRemoveTransition(() => removeProviderServiceAction(service.categoryId))}
@@ -44,7 +46,7 @@ export function ServiceForm({
                 aria-label={`Remove ${service.categoryName}`}
               >
                 <X className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -59,7 +61,7 @@ export function ServiceForm({
             </option>
           ))}
         </select>
-        <input
+        <Input
           name="price"
           type="number"
           min="1"
@@ -68,20 +70,20 @@ export function ServiceForm({
           placeholder="Price (J$)"
           className="w-full rounded-lg border border-hairline-strong px-4 py-2.5 text-sm"
         />
-        <input
+        <Input
           name="description"
           type="text"
           placeholder="Short description (optional)"
           className="w-full rounded-lg border border-hairline-strong px-4 py-2.5 text-sm"
         />
         {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="submit"
           disabled={isPending}
           className="self-start rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
         >
           {isPending ? "Saving…" : "Save service"}
-        </button>
+        </Button>
       </form>
     </div>
   );

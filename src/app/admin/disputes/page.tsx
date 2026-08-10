@@ -85,7 +85,7 @@ export default async function AdminDisputesPage() {
                           />
                         </div>
                         <p className="font-medium text-ink">
-                          {dispute.booking.category.name} — {dispute.booking.client.name} vs{" "}
+                          {dispute.booking.category.name} · {dispute.booking.client.name} vs{" "}
                           {dispute.booking.provider.user.name}
                         </p>
                       </div>

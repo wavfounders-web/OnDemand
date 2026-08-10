@@ -41,7 +41,7 @@ export function BookingWalkthrough({ categoryName, categoryIcon }: BookingWalkth
           <WalkthroughCard step={1} title="Describe the job" url="ondemand.app/client/request" delay={0}>
             <div className="space-y-2.5 p-4">
               <div className="rounded-lg border border-hairline p-2.5 text-xs text-ink-soft">
-                &ldquo;My {categoryName.toLowerCase()} needs attention — can someone come take a look today?&rdquo;
+                &ldquo;My {categoryName.toLowerCase()} needs attention. Can someone come take a look today?&rdquo;
               </div>
               <div className="flex items-center gap-1.5 rounded-lg bg-brand-green-100 p-2.5 text-xs text-brand-green-700">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
@@ -68,7 +68,7 @@ export function BookingWalkthrough({ categoryName, categoryIcon }: BookingWalkth
                 <span className="text-xs font-semibold text-ink">J${MOCK_MATCHED_PRO.price}</span>
               </div>
               <div className="rounded-lg bg-panel-muted p-2.5 text-xs text-ink-faint">
-                No charge yet — you&apos;ll only pay a 20% deposit once they accept.
+                No charge yet. You&apos;ll only pay a 20% deposit once they accept.
               </div>
             </div>
           </WalkthroughCard>

@@ -3,12 +3,14 @@
 import { useActionState } from "react";
 import { submitVerificationDocumentsAction, type FormActionState } from "./actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const initialState: FormActionState = {};
 
 const STATUS_COPY: Record<string, { label: string; tone: string }> = {
   PENDING: { label: "Awaiting review", tone: "bg-amber-100 text-amber-700" },
   APPROVED: { label: "Verified", tone: "bg-emerald-100 text-emerald-700" },
-  REJECTED: { label: "Rejected — resubmit below", tone: "bg-red-100 text-red-700" },
+  REJECTED: { label: "Rejected: resubmit below", tone: "bg-red-100 text-red-700" },
 };
 
 interface VerificationFormProps {
@@ -44,7 +46,7 @@ export function VerificationForm({
             <label htmlFor="dateOfBirth" className="mb-1 block text-sm font-medium text-ink-soft">
               Date of birth (you must be 18+)
             </label>
-            <input
+            <Input
               id="dateOfBirth"
               name="dateOfBirth"
               type="date"
@@ -57,7 +59,7 @@ export function VerificationForm({
             <label htmlFor="trn" className="mb-1 block text-sm font-medium text-ink-soft">
               TRN (Tax Registration Number)
             </label>
-            <input
+            <Input
               id="trn"
               name="trn"
               type="text"
@@ -75,25 +77,25 @@ export function VerificationForm({
             <label htmlFor="idDocument" className="mb-1 block text-sm font-medium text-ink-soft">
               Government-issued ID
             </label>
-            <input id="idDocument" name="idDocument" type="file" accept="image/*,.pdf" required className="w-full text-sm" />
+            <Input id="idDocument" name="idDocument" type="file" accept="image/*,.pdf" required className="w-full text-sm" />
           </div>
           <div>
             <label htmlFor="proofOfAddress" className="mb-1 block text-sm font-medium text-ink-soft">
               Proof of address (utility bill or bank statement, max 3 months old)
             </label>
-            <input id="proofOfAddress" name="proofOfAddress" type="file" accept="image/*,.pdf" className="w-full text-sm" />
+            <Input id="proofOfAddress" name="proofOfAddress" type="file" accept="image/*,.pdf" className="w-full text-sm" />
           </div>
           <div>
             <label htmlFor="policeRecord" className="mb-1 block text-sm font-medium text-ink-soft">
               Police record / Certificate of Character
             </label>
-            <input id="policeRecord" name="policeRecord" type="file" accept="image/*,.pdf" required className="w-full text-sm" />
+            <Input id="policeRecord" name="policeRecord" type="file" accept="image/*,.pdf" required className="w-full text-sm" />
           </div>
           <div>
             <label htmlFor="certification" className="mb-1 block text-sm font-medium text-ink-soft">
               Certification or portfolio (HEART/NSTA, past work photos, etc.)
             </label>
-            <input id="certification" name="certification" type="file" accept="image/*,.pdf" className="w-full text-sm" />
+            <Input id="certification" name="certification" type="file" accept="image/*,.pdf" className="w-full text-sm" />
           </div>
         </div>
 
@@ -104,7 +106,7 @@ export function VerificationForm({
               <label htmlFor="bankName" className="mb-1 block text-sm font-medium text-ink-soft">
                 Bank name
               </label>
-              <input
+              <Input
                 id="bankName"
                 name="bankName"
                 type="text"
@@ -117,7 +119,7 @@ export function VerificationForm({
               <label htmlFor="bankAccountHolderName" className="mb-1 block text-sm font-medium text-ink-soft">
                 Account holder name
               </label>
-              <input
+              <Input
                 id="bankAccountHolderName"
                 name="bankAccountHolderName"
                 type="text"
@@ -130,7 +132,7 @@ export function VerificationForm({
               <label htmlFor="bankAccountNumber" className="mb-1 block text-sm font-medium text-ink-soft">
                 Account number
               </label>
-              <input
+              <Input
                 id="bankAccountNumber"
                 name="bankAccountNumber"
                 type="text"
@@ -144,13 +146,13 @@ export function VerificationForm({
 
         {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
         {state.success ? <p className="text-sm text-emerald-600">Submitted for review.</p> : null}
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="submit"
           disabled={isPending}
           className="self-start rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
         >
           {isPending ? "Submitting…" : "Submit for verification"}
-        </button>
+        </Button>
       </form>
     </div>
   );

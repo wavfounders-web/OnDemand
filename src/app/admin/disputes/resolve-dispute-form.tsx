@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { resolveDisputeAction, type FormActionState } from "@/app/admin/actions";
 
+import { Button } from "@/components/ui/button";
 const initialState: FormActionState = {};
 
 export function ResolveDisputeForm({ disputeId }: { disputeId: string }) {
@@ -34,13 +35,13 @@ export function ResolveDisputeForm({ disputeId }: { disputeId: string }) {
         className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm"
       />
       {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="submit"
         disabled={isPending}
         className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
       >
         {isPending ? "Saving…" : "Resolve dispute"}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalDraftNotice } from "@/components/shared/legal-draft-notice";
 
 export const metadata: Metadata = {
-  title: "Cookie Policy — OnDemand",
+  title: "OnDemand Cookie Policy",
 };
 
 export default function CookiePolicyPage() {
@@ -22,7 +22,7 @@ export default function CookiePolicyPage() {
         <section>
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">Essential cookies only</h2>
           <p>
-            OnDemand currently uses only <strong>strictly necessary</strong> cookies — the ones
+            OnDemand currently uses only <strong>strictly necessary</strong> cookies, the ones
             required for the site to function. We do not use advertising, marketing, or
             third-party analytics cookies.
           </p>
@@ -60,7 +60,7 @@ export default function CookiePolicyPage() {
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">Why there&apos;s no opt-out toggle</h2>
           <p>
             Because every cookie we currently set is strictly necessary for signing in and keeping
-            your session secure, there&apos;s nothing non-essential to opt out of yet — blocking
+            your session secure, there&apos;s nothing non-essential to opt out of yet. Blocking
             these cookies would simply prevent you from staying logged in. The banner you see on
             this site is a transparency notice, not a consent gate.
           </p>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalDraftNotice } from "@/components/shared/legal-draft-notice";
 
 export const metadata: Metadata = {
-  title: "Refund & Cancellation Policy — OnDemand",
+  title: "OnDemand Refund & Cancellation Policy",
 };
 
 export default function RefundPolicyPage() {
@@ -58,8 +58,8 @@ export default function RefundPolicyPage() {
           <p>
             If the job wasn&apos;t completed as described, the Provider didn&apos;t show up, there
             was property damage, or you believe a charge is incorrect, raise a dispute from the
-            booking page. An OnDemand Admin will review it — including chat history and job
-            details — and decide the outcome, which may include a full or partial refund.
+            booking page. An OnDemand Admin will review it, including chat history and job
+            details, and decide the outcome, which may include a full or partial refund.
           </p>
         </section>
 
@@ -75,7 +75,7 @@ export default function RefundPolicyPage() {
           <h2 className="mb-2 text-lg font-semibold text-brand-ink">How to request a cancellation or refund</h2>
           <p>
             Use the <strong>Cancel booking</strong> or <strong>Raise a dispute</strong> action on
-            your booking&apos;s status page — no need to email support first.
+            your booking&apos;s status page. No need to email support first.
           </p>
         </section>
       </div>

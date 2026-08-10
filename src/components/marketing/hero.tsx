@@ -73,7 +73,7 @@ export function Hero() {
           variants={fadeUp}
           className="mt-6 max-w-lg text-lg text-white/80"
         >
-          Book verified plumbers, electricians, masons, and more — with
+          Book verified plumbers, electricians, masons, and more, with
           upfront pricing, secure deposits, and a provider you can actually
           trust in your home.
         </motion.p>

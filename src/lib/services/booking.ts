@@ -172,7 +172,7 @@ export async function markFinalPaidAndClose(bookingId: string, transactionRef: s
     userId: booking.provider.userId,
     email: booking.provider.user.email,
     type: "FINAL_PAID",
-    subject: `Final payment received — ${booking.category.name} job closed`,
+    subject: `Final payment received: ${booking.category.name} job closed`,
     html: `<p>Final payment has been received. This job is now closed.</p>`,
     text: "Final payment has been received. This job is now closed.",
   });

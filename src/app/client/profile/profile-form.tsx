@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { updateClientProfileAction, type FormActionState } from "./actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const PARISHES = [
   "KINGSTON",
   "ST_ANDREW",
@@ -37,7 +39,7 @@ export function ProfileForm({ defaultName, defaultPhone, defaultParish }: Profil
         <label htmlFor="name" className="mb-1 block text-sm font-medium text-ink-soft">
           Full name
         </label>
-        <input
+        <Input
           id="name"
           name="name"
           defaultValue={defaultName}
@@ -49,7 +51,7 @@ export function ProfileForm({ defaultName, defaultPhone, defaultParish }: Profil
         <label htmlFor="phone" className="mb-1 block text-sm font-medium text-ink-soft">
           Phone
         </label>
-        <input
+        <Input
           id="phone"
           name="phone"
           defaultValue={defaultPhone}
@@ -77,13 +79,13 @@ export function ProfileForm({ defaultName, defaultPhone, defaultParish }: Profil
       {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
       {state.success ? <p className="text-sm text-emerald-600">Profile updated.</p> : null}
 
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="submit"
         disabled={isPending}
         className="self-start rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50"
       >
         {isPending ? "Saving…" : "Save changes"}
-      </button>
+      </Button>
     </form>
   );
 }

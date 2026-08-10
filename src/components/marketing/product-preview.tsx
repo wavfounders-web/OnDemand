@@ -62,7 +62,7 @@ export function ProductPreview() {
 
               <div className="flex items-center gap-1.5 rounded-lg bg-brand-green-100 px-3 py-2 text-xs font-medium text-brand-green-700">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                Detected: Plumbing — matching you with the best available pro…
+                Detected: Plumbing, matching you with the best available pro…
               </div>
 
               <div className="rounded-xl border border-hairline p-4">

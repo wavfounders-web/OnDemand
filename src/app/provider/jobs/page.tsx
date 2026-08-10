@@ -48,7 +48,7 @@ export default async function ProviderJobsPage() {
             >
               <div>
                 <p className="font-medium text-ink">
-                  {job.category.name} — {job.client.name}
+                  {job.category.name} · {job.client.name}
                 </p>
                 <p className="flex items-center gap-1 text-sm text-ink-faint">
                   <Calendar className="h-3.5 w-3.5" />

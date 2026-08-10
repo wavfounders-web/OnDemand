@@ -17,7 +17,7 @@ const REQUIREMENTS = [
 const FAQS = [
   {
     question: "How much can I earn?",
-    answer: "You set your own prices per service. Most providers keep the vast majority of what they charge — there's no listing fee to join.",
+    answer: "You set your own prices per service. Most providers keep the vast majority of what they charge, since there's no listing fee to join.",
   },
   {
     question: "How do I get paid?",
@@ -29,11 +29,11 @@ const FAQS = [
   },
   {
     question: "What documents do I need?",
-    answer: "A government-issued ID, proof of address, a police record, and your TRN and bank details for payouts — see the checklist above.",
+    answer: "A government-issued ID, proof of address, a police record, and your TRN and bank details for payouts. See the checklist above.",
   },
   {
     question: "Can I choose which jobs to accept?",
-    answer: "Yes — every job offer comes with a countdown to accept or decline. You're never charged or penalized for declining a job.",
+    answer: "Yes, every job offer comes with a countdown to accept or decline. You're never charged or penalized for declining a job.",
   },
 ];
 
@@ -63,7 +63,7 @@ export default function BecomeAProviderPage() {
             >
               Get started
             </Link>
-            <span className="text-sm text-white/70">Free to join — no listing fees.</span>
+            <span className="text-sm text-white/70">Free to join, no listing fees.</span>
           </div>
         </div>
       </ImmersiveSection>
@@ -71,9 +71,9 @@ export default function BecomeAProviderPage() {
       <section className="mx-auto max-w-6xl px-6 py-16 sm:px-10">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
           <ValueProp icon={CalendarClock} title="Set your own schedule" copy="Work as much or as little as you want, whenever suits you." />
-          <ValueProp icon={Banknote} title="Keep what you earn" copy="No listing fees — set your own prices per job." />
+          <ValueProp icon={Banknote} title="Keep what you earn" copy="No listing fees. Set your own prices per job." />
           <ValueProp icon={Star} title="Build your reputation" copy="Real client reviews help you win more work over time." />
-          <ValueProp icon={UserCheck} title="Choose your jobs" copy="Accept or decline any job offer — no penalties either way." />
+          <ValueProp icon={UserCheck} title="Choose your jobs" copy="Accept or decline any job offer. No penalties either way." />
           <ValueProp icon={Landmark} title="Get paid weekly" copy="Automatic payouts straight to your bank account." />
         </div>
       </section>

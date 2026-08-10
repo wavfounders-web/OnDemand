@@ -175,7 +175,7 @@ export default async function AdminDashboardPage() {
     })),
     ...recentDisputes.map((dispute) => ({
       id: `dispute-${dispute.id}`,
-      description: `Dispute raised: ${dispute.reason.replace(/_/g, " ").toLowerCase()} — ${dispute.booking.category.name}`,
+      description: `Dispute raised: ${dispute.reason.replace(/_/g, " ").toLowerCase()} for ${dispute.booking.category.name}`,
       timestamp: dispute.createdAt,
       href: "/admin/disputes",
       icon: AlertTriangle,
@@ -212,7 +212,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="mt-6 rounded-2xl border border-hairline bg-panel p-5">
-        <h2 className="mb-4 text-sm font-semibold text-ink">Booking activity — last {ACTIVITY_CHART_DAYS} days</h2>
+        <h2 className="mb-4 text-sm font-semibold text-ink">Booking activity: last {ACTIVITY_CHART_DAYS} days</h2>
         <BarChart data={bookingActivityData} />
       </div>
 

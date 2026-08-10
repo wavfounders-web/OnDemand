@@ -2,6 +2,8 @@ import Link from "next/link";
 import { MagicLinkForm } from "./magic-link-form";
 import { demoSignInAction } from "./actions";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 const isDemoModeEnabled = process.env.DEMO_MODE === "true";
 
 const DEMO_ACCOUNTS = [
@@ -20,27 +22,33 @@ export default function LoginPage() {
         <div className="rounded-2xl border border-hairline bg-panel p-8 shadow-sm">
           <h1 className="mb-1 text-xl font-semibold text-ink">Sign in</h1>
           <p className="mb-6 text-sm text-ink-faint">
-            We&apos;ll email you a secure link — no password needed.
+            We&apos;ll email you a secure link. No password needed.
           </p>
           <MagicLinkForm />
+          <p className="mt-6 text-center text-sm text-ink-faint">
+            New here?{" "}
+            <Link href="/signup" className="font-medium text-brand-blue-600 hover:text-brand-blue-700">
+              Create an account
+            </Link>
+          </p>
         </div>
 
         {isDemoModeEnabled ? (
           <div className="mt-6 rounded-2xl border border-dashed border-hairline-strong bg-panel-muted p-6">
             <p className="mb-3 text-xs font-medium uppercase tracking-wide text-ink-faint">
-              Demo mode — instant login
+              Demo mode: instant login
             </p>
             <div className="flex flex-col gap-2">
               {DEMO_ACCOUNTS.map((account) => (
                 <form key={account.email} action={demoSignInAction}>
-                  <input type="hidden" name="email" value={account.email} />
-                  <input type="hidden" name="redirectTo" value={account.redirectTo} />
-                  <button
+                  <Input type="hidden" name="email" value={account.email} />
+                  <Input type="hidden" name="redirectTo" value={account.redirectTo} />
+                  <Button variant="unstyled" size="unstyled"
                     type="submit"
                     className="w-full rounded-lg border border-hairline-strong bg-panel px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-brand-blue-400 hover:text-brand-blue-700"
                   >
                     {account.label}
-                  </button>
+                  </Button>
                 </form>
               ))}
             </div>

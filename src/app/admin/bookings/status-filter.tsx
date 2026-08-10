@@ -25,7 +25,7 @@ export function StatusFilter({ options }: StatusFilterProps) {
         params.delete("page");
         router.push(`${pathname}?${params.toString()}`);
       }}
-      className="rounded-lg border border-hairline bg-panel px-3 py-2 text-sm text-ink-soft focus:border-brand-green-400 focus:outline-none"
+      className="rounded-lg border border-hairline bg-panel px-3 py-2 text-sm text-ink-soft focus:border-brand-green-400 focus:outline-none focus:ring-1 focus:ring-brand-green-400"
     >
       <option value="">All statuses</option>
       {options.map((option) => (

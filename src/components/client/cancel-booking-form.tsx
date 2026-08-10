@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { cancelBookingAction, type FormActionState } from "@/app/client/bookings/[id]/actions";
 
+import { Button } from "@/components/ui/button";
 const initialState: FormActionState = {};
 
 export function CancelBookingForm({ bookingId }: { bookingId: string }) {
@@ -16,13 +17,13 @@ export function CancelBookingForm({ bookingId }: { bookingId: string }) {
 
   if (!open) {
     return (
-      <button
+      <Button variant="unstyled" size="unstyled"
         type="button"
         onClick={() => setOpen(true)}
         className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
       >
         Cancel booking
-      </button>
+      </Button>
     );
   }
 
@@ -40,20 +41,20 @@ export function CancelBookingForm({ bookingId }: { bookingId: string }) {
       />
       {state.error ? <p className="mt-1 text-sm text-red-600">{state.error}</p> : null}
       <div className="mt-3 flex gap-2">
-        <button
+        <Button variant="unstyled" size="unstyled"
           type="submit"
           disabled={isPending}
           className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-50"
         >
           {isPending ? "Cancelling…" : "Confirm cancellation"}
-        </button>
-        <button
+        </Button>
+        <Button variant="unstyled" size="unstyled"
           type="button"
           onClick={() => setOpen(false)}
           className="rounded-lg px-4 py-2 text-sm font-medium text-ink-soft hover:bg-panel-subtle"
         >
           Never mind
-        </button>
+        </Button>
       </div>
     </form>
   );

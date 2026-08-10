@@ -20,7 +20,7 @@ export function MarketingNav() {
           Sign in
         </Link>
         <Link
-          href="/login"
+          href="/signup"
           className="rounded-full bg-brand-green-500 px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-green-400 sm:px-5"
         >
           Sign up

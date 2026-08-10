@@ -42,7 +42,7 @@ export default async function ServicesPage() {
             Browse services
           </h1>
           <p className="mt-4 max-w-lg text-white/80">
-            Verified pros across {categories.length} trade categor{categories.length === 1 ? "y" : "ies"} — pick one to
+            Verified pros across {categories.length} trade categor{categories.length === 1 ? "y" : "ies"}. Pick one to
             see how booking works.
           </p>
         </div>

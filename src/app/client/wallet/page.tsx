@@ -50,7 +50,7 @@ export default async function WalletPage() {
               <div key={payment.id} className="flex items-center justify-between p-4">
                 <div>
                   <p className="text-sm font-medium text-ink">
-                    {TYPE_LABELS[payment.type]} — {payment.booking.category.name}
+                    {TYPE_LABELS[payment.type]} · {payment.booking.category.name}
                   </p>
                   <p className="text-xs text-ink-faint">
                     {payment.createdAt.toLocaleString("en-JM", { dateStyle: "medium", timeStyle: "short" })}
