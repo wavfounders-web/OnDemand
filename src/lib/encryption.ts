@@ -1,16 +1,29 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
+import { createCipheriv, createDecipheriv, randomBytes, hkdfSync } from "crypto";
 
 /**
  * Application-level AES-256-GCM encryption for sensitive fields stored at
  * rest (provider TRN / bank account number), so a database or backup leak
- * doesn't hand over those values in plaintext. Key comes from
- * PII_ENCRYPTION_KEY (validated in src/lib/env.ts), never hardcoded.
+ * doesn't hand over those values in plaintext.
+ *
+ * The key is derived from AUTH_SECRET (NextAuth's own required production
+ * secret) via HKDF, rather than a dedicated PII_ENCRYPTION_KEY env var --
+ * deliberately, so this doesn't need a new secret provisioned on top of one
+ * that's already required and already set. The fixed HKDF "info" label below
+ * is what keeps this key cryptographically independent from whatever
+ * NextAuth itself derives from the same root secret for JWT signing; it must
+ * never change once real data has been encrypted, or existing rows stop
+ * decrypting.
  */
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH_BYTES = 12;
+const HKDF_INFO = "ondemand-pii-field-encryption-v1";
 
 function getKey(): Buffer {
-  return Buffer.from(process.env.PII_ENCRYPTION_KEY as string, "base64");
+  const rootSecret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
+  if (!rootSecret) {
+    throw new Error("AUTH_SECRET (or NEXTAUTH_SECRET) is not configured -- required for PII field encryption.");
+  }
+  return Buffer.from(hkdfSync("sha256", rootSecret, "", HKDF_INFO, 32));
 }
 
 /** Encrypts a plaintext string for storage. Format: base64(iv):base64(authTag):base64(ciphertext) */
